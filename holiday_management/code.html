@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Holiday Management | CareFlow</title>
+<!-- Google Fonts: Inter & Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Design System Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-container": "#bfd0ea",
+                    "inverse-surface": "#2d3133",
+                    "on-primary-fixed": "#001945",
+                    "on-tertiary-fixed-variant": "#38485d",
+                    "outline": "#737784",
+                    "surface-container": "#eceef0",
+                    "on-secondary-fixed": "#002022",
+                    "primary-fixed": "#d9e2ff",
+                    "on-tertiary-fixed": "#0b1c30",
+                    "surface": "#f7f9fb",
+                    "on-error": "#ffffff",
+                    "on-primary-container": "#bcceff",
+                    "surface-container-highest": "#e0e3e5",
+                    "inverse-on-surface": "#eff1f3",
+                    "on-secondary-fixed-variant": "#004f54",
+                    "tertiary-container": "#49596f",
+                    "surface-bright": "#f7f9fb",
+                    "surface-dim": "#d8dadc",
+                    "background": "#f7f9fb",
+                    "tertiary": "#324257",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-fixed-dim": "#b7c8e1",
+                    "secondary": "#006970",
+                    "primary": "#003c90",
+                    "surface-container-low": "#f2f4f6",
+                    "error": "#ba1a1a",
+                    "on-tertiary": "#ffffff",
+                    "primary-fixed-dim": "#b0c6ff",
+                    "on-error-container": "#93000a",
+                    "surface-tint": "#1d59c1",
+                    "outline-variant": "#c3c6d5",
+                    "on-background": "#191c1e",
+                    "surface-variant": "#e0e3e5",
+                    "error-container": "#ffdad6",
+                    "on-primary-fixed-variant": "#00419c",
+                    "tertiary-fixed": "#d3e4fe",
+                    "on-primary": "#ffffff",
+                    "secondary-fixed-dim": "#70d6df",
+                    "surface-container-high": "#e6e8ea",
+                    "inverse-primary": "#b0c6ff",
+                    "on-surface": "#191c1e",
+                    "on-surface-variant": "#434653",
+                    "on-secondary": "#ffffff",
+                    "on-secondary-container": "#006f77",
+                    "secondary-container": "#8df2fc",
+                    "primary-container": "#0f52ba",
+                    "secondary-fixed": "#8df2fc"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "sm": "8px",
+                    "base": "4px",
+                    "xl": "32px",
+                    "xs": "4px",
+                    "md": "16px",
+                    "gutter": "20px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .scrollbar-hide::-webkit-scrollbar { display: none; }
+      .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+      
+      /* Calendar Specific Styles */
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen pb-24 md:pb-0">
+<!-- TopAppBar Shell -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant">
+<div class="flex items-center justify-between px-md h-16 w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of a young female clinician wearing light blue medical scrubs. She has a friendly expression and is looking directly at the camera. The background is a clean, neutral gray that complements the light-mode UI. High-key lighting highlights her professional and trustworthy appearance in a modern healthcare environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNpMuCmduzxTuFuNBwbAfjazAKQa11PWAXRPLvykklUXR9y2VSgx86CXKhjVOPiFrhVSBzT2Qa0mMcylOLDcsjD0I-cxAkc1WzSoy53sR6EZO6Wrvo841jL9mNNInfKXRkky1LtOk8jypPaajLVIUGUlS8GFoPEYONvY_kcEGHmqgp_kFnoqkNPyzAhFQXmXlPqphKH0M8RhYJOcN0vlqS3bQLw_wWiN7YrBoQW6SpglI8W2xu2eqTAcKBAArR3PQihDZhjDRef1E"/>
+</div>
+<span class="font-headline-md text-headline-md font-extrabold text-primary">CareFlow</span>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 rounded-full hover:bg-surface-container-low transition-colors duration-200">
+<span class="material-symbols-outlined text-primary">location_on</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 px-md md:px-lg max-w-container-max mx-auto space-y-lg">
+<!-- Hero Section: Leave Balance & Quick Stats -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<!-- Balance Card -->
+<div class="md:col-span-2 bg-primary-container p-lg rounded-xl text-on-primary-container relative overflow-hidden shadow-sm">
+<div class="relative z-10 flex flex-col justify-between h-full">
+<div>
+<h2 class="font-headline-sm text-headline-sm opacity-90">Annual Leave Balance</h2>
+<div class="flex items-baseline gap-base mt-base">
+<span class="text-5xl font-bold">14</span>
+<span class="font-headline-sm text-headline-sm">days remaining</span>
+</div>
+</div>
+<div class="mt-xl flex items-center gap-md">
+<div class="flex-1 bg-on-primary-container/20 h-2 rounded-full overflow-hidden">
+<div class="bg-white h-full w-[65%]" style="transition: width 1s ease-out"></div>
+</div>
+<span class="font-label-md text-label-md">26 days total</span>
+</div>
+</div>
+<!-- Abstract BG Deco -->
+<div class="absolute -right-12 -bottom-12 w-48 h-48 bg-white/10 rounded-full blur-3xl"></div>
+</div>
+<!-- Stats Card -->
+<div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col justify-between">
+<div>
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Next Approved Break</h3>
+<p class="font-headline-sm text-headline-sm mt-xs">Dec 20 - Dec 28</p>
+</div>
+<div class="mt-md pt-md border-t border-outline-variant flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">beach_access</span>
+<span class="text-body-sm font-medium">Winter Holiday (8 days)</span>
+</div>
+</div>
+</section>
+<!-- Dynamic Content Grid (Bento Style) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+<!-- Calendar View (8 cols) -->
+<div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-md flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<h3 class="font-headline-sm text-headline-sm">November 2024</h3>
+<div class="flex gap-xs">
+<button class="p-1 rounded hover:bg-surface-container-low"><span class="material-symbols-outlined">chevron_left</span></button>
+<button class="p-1 rounded hover:bg-surface-container-low"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+</div>
+<div class="flex items-center gap-md text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-full bg-secondary"></span> Leave</div>
+<div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-full bg-tertiary-container"></span> Public</div>
+</div>
+</div>
+<div class="p-base">
+<div class="calendar-grid text-center font-label-md text-label-md text-on-surface-variant mb-base">
+<div class="py-2">MON</div><div class="py-2">TUE</div><div class="py-2">WED</div><div class="py-2">THU</div><div class="py-2">FRI</div><div class="py-2 text-error">SAT</div><div class="py-2 text-error">SUN</div>
+</div>
+<div class="calendar-grid gap-1">
+<!-- Simplified Calendar Generation for visual demo -->
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-30 bg-surface-container-low rounded-sm">28</div>
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-30 bg-surface-container-low rounded-sm">29</div>
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-30 bg-surface-container-low rounded-sm">30</div>
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-30 bg-surface-container-low rounded-sm">31</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm font-medium">1</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm font-medium">2</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm font-medium">3</div>
+<!-- Row 2 -->
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">4</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">5</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">6</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">7</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">8</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">9</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">10</div>
+<!-- Row 3 with a "Public Holiday" -->
+<div class="h-20 md:h-24 p-2 bg-tertiary-container/10 border border-tertiary-container/30 rounded-sm">
+<span class="block">11</span>
+<span class="text-[10px] bg-tertiary-container text-white px-1 rounded block mt-1 truncate">Veterans Day</span>
+</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">12</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">13</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">14</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">15</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">16</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">17</div>
+<!-- Row 4 with "Approved Leave" -->
+<div class="h-20 md:h-24 p-2 bg-secondary/10 border-l-4 border-secondary rounded-sm relative">
+<span class="block font-bold">18</span>
+<span class="text-[10px] text-secondary font-bold mt-1">LEAVE</span>
+</div>
+<div class="h-20 md:h-24 p-2 bg-secondary/10 border-y border-secondary/20 rounded-sm">19</div>
+<div class="h-20 md:h-24 p-2 bg-secondary/10 border-r-4 border-secondary rounded-sm">20</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">21</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">22</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">23</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-low rounded-sm">24</div>
+</div>
+</div>
+</div>
+<!-- My Requests List (4 cols) -->
+<div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-md border-b border-outline-variant bg-surface">
+<h3 class="font-headline-sm text-headline-sm">My Requests</h3>
+</div>
+<div class="flex-1 overflow-y-auto max-h-[500px] scrollbar-hide divide-y divide-outline-variant">
+<!-- Request Item: Pending -->
+<div class="p-md hover:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-md text-label-md px-2 py-0.5 bg-tertiary-fixed text-on-tertiary-fixed rounded-full">Pending</span>
+<span class="text-body-sm text-on-surface-variant">Nov 2, 2024</span>
+</div>
+<p class="font-body-md font-semibold">Jan 5 - Jan 12, 2025</p>
+<p class="text-body-sm text-on-surface-variant mt-xs">Winter Break • 5 working days</p>
+</div>
+<!-- Request Item: Approved -->
+<div class="p-md hover:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-md text-label-md px-2 py-0.5 bg-secondary-container text-on-secondary-container rounded-full">Approved</span>
+<span class="text-body-sm text-on-surface-variant">Oct 15, 2024</span>
+</div>
+<p class="font-body-md font-semibold">Dec 20 - Dec 28, 2024</p>
+<p class="text-body-sm text-on-surface-variant mt-xs">Family Holiday • 8 working days</p>
+</div>
+<!-- Request Item: Rejected -->
+<div class="p-md hover:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-md text-label-md px-2 py-0.5 bg-error-container text-on-error-container rounded-full">Rejected</span>
+<span class="text-body-sm text-on-surface-variant">Sep 12, 2024</span>
+</div>
+<p class="font-body-md font-semibold">Sep 30 - Oct 02, 2024</p>
+<p class="text-body-sm text-on-surface-variant mt-xs italic">"Short staffing for surgery rotation."</p>
+</div>
+<!-- Request Item: Approved Past -->
+<div class="p-md opacity-60">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-md text-label-md px-2 py-0.5 bg-surface-container-highest text-on-surface-variant rounded-full">Completed</span>
+<span class="text-body-sm text-on-surface-variant">Aug 1, 2024</span>
+</div>
+<p class="font-body-md font-semibold">Aug 15 - Aug 20, 2024</p>
+<p class="text-body-sm text-on-surface-variant mt-xs">Summer Trip • 4 working days</p>
+</div>
+</div>
+<button class="m-md p-2 border border-primary text-primary font-label-md text-label-md rounded-lg hover:bg-primary-fixed duration-200">View All History</button>
+</div>
+</section>
+</main>
+<!-- FAB: Request Leave -->
+<button class="fixed bottom-24 right-6 md:bottom-10 md:right-10 flex items-center gap-sm bg-primary text-on-primary px-lg py-md rounded-full shadow-lg hover:bg-primary-container hover:scale-105 active:scale-95 transition-all duration-300 z-50 group" id="requestFAB">
+<span class="material-symbols-outlined group-hover:rotate-90 transition-transform duration-300" style="font-variation-settings: 'FILL' 0, 'wght' 600;">add</span>
+<span class="font-label-md text-label-md">Request Leave</span>
+</button>
+<!-- BottomNavBar (Mobile Shell) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-sm py-base bg-surface border-t border-outline-variant pb-safe z-50">
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</div>
+<!-- Active Tab: Shifts/Calendar Context -->
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_today</span>
+<span class="font-label-sm text-label-sm">Shifts</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">personal_injury</span>
+<span class="font-label-sm text-label-sm">Patients</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-sm text-label-sm">Logs</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</div>
+</nav>
+<!-- Interactive Backdrop Overlay (Mock Modal Interaction) -->
+<div class="fixed inset-0 bg-on-background/40 backdrop-blur-sm z-[60] hidden opacity-0 transition-opacity duration-300" id="modalOverlay"></div>
+<script>
+        // Simple micro-interactions
+        const fab = document.getElementById('requestFAB');
+        const overlay = document.getElementById('modalOverlay');
+
+        fab.addEventListener('click', () => {
+            // Log for prototype verification
+            console.log('Opening Leave Request Flow...');
+            // Simple visual feedback for the prompt
+            fab.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span><span class="font-label-md text-label-md">Processing...</span>';
+            setTimeout(() => {
+                fab.innerHTML = '<span class="material-symbols-outlined">check</span><span class="font-label-md text-label-md">Draft Created</span>';
+                setTimeout(() => {
+                    fab.innerHTML = '<span class="material-symbols-outlined">add</span><span class="font-label-md text-label-md">Request Leave</span>';
+                }, 2000);
+            }, 800);
+        });
+
+        // Handle scroll behavior for FAB on mobile
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > lastScroll && currentScroll > 100) {
+                fab.classList.add('translate-y-24', 'opacity-0');
+            } else {
+                fab.classList.remove('translate-y-24', 'opacity-0');
+            }
+            lastScroll = currentScroll;
+        });
+    </script>
+</body></html>

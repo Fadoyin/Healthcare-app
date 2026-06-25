@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#324257",
+                    "surface-bright": "#f7f9fb",
+                    "surface-container-low": "#f2f4f6",
+                    "secondary-container": "#8df2fc",
+                    "on-error-container": "#93000a",
+                    "tertiary-container": "#49596f",
+                    "secondary-fixed": "#8df2fc",
+                    "surface-tint": "#1d59c1",
+                    "on-surface-variant": "#434653",
+                    "on-primary-fixed": "#001945",
+                    "surface-variant": "#e0e3e5",
+                    "on-surface": "#191c1e",
+                    "error-container": "#ffdad6",
+                    "primary-fixed": "#d9e2ff",
+                    "on-tertiary-fixed": "#0b1c30",
+                    "on-tertiary-container": "#bfd0ea",
+                    "outline": "#737784",
+                    "primary-container": "#0f52ba",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-fixed": "#002022",
+                    "tertiary-fixed-dim": "#b7c8e1",
+                    "on-secondary": "#ffffff",
+                    "background": "#f7f9fb",
+                    "error": "#ba1a1a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-fixed-variant": "#38485d",
+                    "on-primary-fixed-variant": "#00419c",
+                    "tertiary-fixed": "#d3e4fe",
+                    "on-primary-container": "#bcceff",
+                    "secondary-fixed-dim": "#70d6df",
+                    "primary": "#003c90",
+                    "inverse-on-surface": "#eff1f3",
+                    "surface-container-high": "#e6e8ea",
+                    "on-secondary-fixed-variant": "#004f54",
+                    "on-background": "#191c1e",
+                    "surface-dim": "#d8dadc",
+                    "primary-fixed-dim": "#b0c6ff",
+                    "outline-variant": "#c3c6d5",
+                    "on-secondary-container": "#006f77",
+                    "surface": "#f7f9fb",
+                    "surface-container": "#eceef0",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#b0c6ff",
+                    "secondary": "#006970",
+                    "surface-container-highest": "#e0e3e5",
+                    "on-error": "#ffffff",
+                    "inverse-surface": "#2d3133"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "xs": "4px",
+                    "lg": "24px",
+                    "sm": "8px",
+                    "base": "4px",
+                    "xl": "32px",
+                    "container-max": "1440px",
+                    "gutter": "20px"
+            },
+            "fontFamily": {
+                    "label-sm": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"]
+            },
+            "fontSize": {
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "500"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-btn { font-variation-settings: 'FILL' 1; }
+        .glass-overlay {
+            background: rgba(25, 28, 30, 0.4);
+            backdrop-filter: blur(8px);
+        }
+        .transition-drawer {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .timer-glow {
+            animation: pulse-opacity 2s infinite ease-in-out;
+        }
+        @keyframes pulse-opacity {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md h-full overflow-hidden flex flex-col">
+<!-- Top App Bar (Telehealth Context) -->
+<header class="fixed top-0 w-full z-50 bg-black/20 backdrop-blur-md px-md h-16 flex items-center justify-between border-b border-white/10">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-white/20">
+<img class="w-full h-full object-cover" data-alt="A high-quality clinical headshot of a female physician in a white coat with a stethoscope around her neck, smiling professionally. The lighting is soft and natural, emphasizing a trustworthy healthcare environment. The background is a clean, out-of-focus medical office in cool blue and white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmxl2WeL3I4-grnVOMzHfKz4aTwCpm1lRwyJfNEj-ExiDeWxV9Cjf8U2iSFWmHXDRssmVAGgs4vr9BXtISipmJyXL4XDL725AsAzxiw-OHx0ccILQKE30boW8XUnb-Zm4cszTo831iX3wzoAQh-zOJzTXgZ89YD92e8C3T4PdaBh3AJup9mesb3rHolSQojI2wfFQkNHtenYv8saoFe8DldpLCF_gkS6Rc0pkMNmwtWH7v8Jp5LeqZTiBvbHn79nGxLYnNtf83M6s"/>
+</div>
+<div>
+<p class="font-label-md text-white">Dr. Sarah Jenkins</p>
+<p class="font-label-sm text-white/70">Telehealth Consultation</p>
+</div>
+</div>
+<div class="bg-error/80 px-3 py-1 rounded-full flex items-center gap-xs timer-glow">
+<span class="material-symbols-outlined text-[14px] text-white" style="font-variation-settings: 'FILL' 1;">fiber_manual_record</span>
+<span class="font-label-md text-white font-mono" id="consultation-timer">12:45</span>
+</div>
+</header>
+<!-- Main Content: Video Feed Area -->
+<main class="relative flex-grow w-full bg-black">
+<!-- Provider/Patient Large Feed -->
+<div class="absolute inset-0 w-full h-full">
+<div class="w-full h-full bg-cover bg-center" data-alt="A POV shot from a smartphone of a doctor during a telehealth call. The doctor is a middle-aged male with glasses, looking directly into the camera with a calm and attentive expression. He is wearing a professional light blue shirt. Behind him is a brightly lit, organized clinical office with medical certificates on the wall and a window letting in soft daylight. The image has a clean, high-definition digital video look." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBQ3gbAxJuy8VvnvIVT3i5oWPWz3V-lKKJeSEXASdlJPCH2QYtMnJAJ-QboLyk-_wiP2iced7VP23HW82FY3sk-Vpphp4XKZSsrzbevMqGj90aa_wk8ktz7mDYzjG2fLnoPUw_j4ltXFI6fsC4CypqUY3dRfkZQACeKa8eCmt-ssJxdDdlMJXumFi30qVGOWfiZMxITcV-hJtYIpiq7QeZw_hl5jMVn60-oCFqz6Tf9Pjao2sUsudBWjly4K7xUqmReP7suSmk1BGE')"></div>
+</div>
+<!-- PIP (Self View) -->
+<div class="absolute top-20 right-4 w-28 h-40 rounded-xl overflow-hidden border-2 border-white/30 shadow-2xl z-20">
+<div class="w-full h-full bg-cover bg-center scale-x-[-1]" data-alt="A self-view video feed of a male patient sitting in a living room during a consultation. He is wearing a casual grey t-shirt and looks slightly concerned but engaged. The room behind him is well-lit with warm domestic lighting. The style is that of a front-facing mobile camera with realistic clinical app overlay framing." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCmz_YszMdIHW8GlfnU3DbtLnR3BkzJL1NIA3hryJ0DUX6ALP7gJNPKEp1fS-27QxvHQHiCzXyIOtvicCaN_iL9EmUDVITuZ15i0BIrv8YA-2lKDCAc2kpXfGVfPLjxYo_UW2KDZSazjVYdXB41RXj4PmwzWQxeL8_oocLHm-uCooa_pE_saNLEYCeqkZx1ItZEC3jMnBhWugkrk8mvTkUTtTkOC2ekRvyVItK8nYwru3EtYzhrHIeRI11-jGeFrRkpyke9SqJo94I')"></div>
+<div class="absolute bottom-1 left-1 bg-black/40 px-1 rounded text-[8px] text-white font-label-sm">You</div>
+</div>
+<!-- Clinical Notes Floating Action -->
+<button class="absolute bottom-32 right-4 w-12 h-12 bg-primary-container text-on-primary-container rounded-full shadow-lg flex items-center justify-center z-20 active:scale-95 transition-transform" id="notes-trigger">
+<span class="material-symbols-outlined">description</span>
+</button>
+<!-- Call Controls Overlay -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-md px-6 py-4 glass-overlay rounded-full border border-white/20 z-20">
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white transition-colors" onclick="this.classList.toggle('bg-error')">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white transition-colors" onclick="this.classList.toggle('bg-error')">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="w-14 h-14 rounded-full flex items-center justify-center bg-error text-white shadow-lg active:scale-95 transition-transform" onclick="window.location.reload()">
+<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">call_end</span>
+</button>
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white transition-colors" id="chat-trigger">
+<span class="material-symbols-outlined">chat</span>
+</button>
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</main>
+<!-- Chat / File Sharing Drawer -->
+<div class="fixed inset-y-0 right-0 w-full md:w-96 bg-surface z-[60] shadow-2xl transition-drawer translate-x-full flex flex-col" id="chat-drawer">
+<div class="h-16 px-md flex items-center justify-between border-b border-outline-variant">
+<h3 class="font-headline-sm text-headline-sm text-primary">Chat &amp; Files</h3>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full" id="chat-close">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-grow overflow-y-auto p-md space-y-md" id="chat-messages">
+<div class="flex flex-col items-start gap-xs max-w-[85%]">
+<div class="bg-surface-container-high p-md rounded-xl rounded-tl-none border border-outline-variant">
+<p class="text-body-sm text-on-surface">Hello! I've attached your lab results from yesterday. Please take a look while we discuss.</p>
+</div>
+<span class="text-[10px] font-label-sm text-on-surface-variant ml-1">Dr. Sarah • 12:42</span>
+</div>
+<!-- File Attachment Card -->
+<div class="flex flex-col items-start gap-xs w-full">
+<div class="w-full bg-surface-container-low p-sm rounded-xl border border-outline-variant flex items-center gap-sm">
+<div class="w-10 h-10 bg-primary-container/10 text-primary rounded flex items-center justify-center">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<div class="flex-grow overflow-hidden">
+<p class="text-body-sm font-semibold truncate">Lab_Results_Oct2023.pdf</p>
+<p class="text-[10px] text-on-surface-variant uppercase">4.2 MB • PDF Document</p>
+</div>
+<button class="p-2 text-primary">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col items-end gap-xs max-w-[85%] ml-auto">
+<div class="bg-primary text-on-primary p-md rounded-xl rounded-tr-none">
+<p class="text-body-sm">Thank you, doctor. I am opening them now. The values seem a bit higher than last time.</p>
+</div>
+<span class="text-[10px] font-label-sm text-on-surface-variant mr-1">You • 12:44</span>
+</div>
+</div>
+<div class="p-md border-t border-outline-variant bg-surface-container-lowest">
+<div class="flex items-center gap-sm bg-surface-container-low rounded-full px-4 py-2 border border-outline-variant">
+<button class="text-on-surface-variant">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<input class="flex-grow bg-transparent border-none focus:ring-0 text-body-md placeholder:text-on-surface-variant" placeholder="Type a message..." type="text"/>
+<button class="text-primary font-bold">
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notes Overlay Modal (Mobile View) -->
+<div class="fixed inset-0 bg-black/60 z-[70] hidden flex items-center justify-center p-md" id="notes-modal">
+<div class="bg-surface w-full max-w-lg rounded-xl shadow-2xl flex flex-col max-h-[707px]">
+<div class="p-lg border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">edit_note</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Clinical Notes</h2>
+</div>
+<button class="p-2 hover:bg-surface-container-high rounded-full" id="notes-close">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-lg overflow-y-auto">
+<div class="space-y-lg">
+<div>
+<label class="font-label-md text-on-surface-variant block mb-sm">Observation Tags</label>
+<div class="flex flex-wrap gap-xs">
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-label-sm font-label-sm">Follow-up Required</span>
+<span class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full text-label-sm font-label-sm border border-outline-variant">+ Add Tag</span>
+</div>
+</div>
+<div>
+<label class="font-label-md text-on-surface-variant block mb-sm">Patient Concerns</label>
+<textarea class="w-full bg-surface-container-lowest border border-outline rounded-lg p-md text-body-md focus:border-primary focus:ring-1 focus:ring-primary h-32" placeholder="Start typing clinical notes here..."></textarea>
+</div>
+<div class="bg-surface-container-low p-md rounded-xl border border-outline-variant">
+<div class="flex items-center gap-sm text-primary mb-xs">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-md uppercase">Secure Sync Enabled</span>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-tight">These notes are end-to-end encrypted and will be automatically synced to the patient's EHR record upon session termination.</p>
+</div>
+</div>
+</div>
+<div class="p-lg border-t border-outline-variant bg-surface-container-lowest rounded-b-xl flex justify-end gap-md">
+<button class="px-lg py-sm text-primary font-semibold hover:bg-surface-container-high rounded-lg transition-colors">Discard Draft</button>
+<button class="px-xl py-sm bg-primary text-on-primary font-semibold rounded-lg shadow-md hover:bg-primary-container transition-all">Save Notes</button>
+</div>
+</div>
+</div>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 -z-10 bg-surface">
+
+</div>
+<script>
+        // UI Interaction Logic
+        const chatTrigger = document.getElementById('chat-trigger');
+        const chatDrawer = document.getElementById('chat-drawer');
+        const chatClose = document.getElementById('chat-close');
+        
+        const notesTrigger = document.getElementById('notes-trigger');
+        const notesModal = document.getElementById('notes-modal');
+        const notesClose = document.getElementById('notes-close');
+
+        // Drawer Control
+        chatTrigger.addEventListener('click', () => {
+            chatDrawer.classList.remove('translate-x-full');
+        });
+
+        chatClose.addEventListener('click', () => {
+            chatDrawer.classList.add('translate-x-full');
+        });
+
+        // Modal Control
+        notesTrigger.addEventListener('click', () => {
+            notesModal.classList.remove('hidden');
+        });
+
+        notesClose.addEventListener('click', () => {
+            notesModal.classList.add('hidden');
+        });
+
+        // Close modal on backdrop click
+        notesModal.addEventListener('click', (e) => {
+            if (e.target === notesModal) notesModal.classList.add('hidden');
+        });
+
+        // Live Timer Logic
+        let seconds = 765; // 12:45
+        const timerEl = document.getElementById('consultation-timer');
+        setInterval(() => {
+            seconds++;
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            timerEl.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+
+        // Escape key listeners
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                chatDrawer.classList.add('translate-x-full');
+                notesModal.classList.add('hidden');
+            }
+        });
+    </script>
+</body></html>

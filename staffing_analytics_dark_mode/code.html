@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Occupancy Trends | Clinical Admin Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Hanken+Grotesk:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#1a1c1c",
+                        "on-surface-variant": "#c3c6d5",
+                        "error": "#ffb4ab",
+                        "surface-container-lowest": "#0c0f0f",
+                        "primary-fixed-dim": "#b0c6ff",
+                        "on-secondary-container": "#00431f",
+                        "on-surface": "#e2e2e2",
+                        "on-secondary": "#003919",
+                        "on-error": "#690005",
+                        "tertiary-fixed-dim": "#ffb4a9",
+                        "secondary-fixed-dim": "#4ae183",
+                        "surface-container": "#1e2020",
+                        "tertiary-container": "#aa2017",
+                        "on-secondary-fixed-variant": "#005228",
+                        "on-primary-container": "#bcceff",
+                        "on-primary": "#002c6f",
+                        "surface-bright": "#37393a",
+                        "secondary-fixed": "#6bfe9c",
+                        "primary-container": "#0f52ba",
+                        "primary": "#b0c6ff",
+                        "on-primary-fixed-variant": "#00419c",
+                        "on-background": "#e2e2e2",
+                        "error-container": "#93000a",
+                        "tertiary": "#ffb4a9",
+                        "on-tertiary-fixed": "#410000",
+                        "inverse-surface": "#e2e2e2",
+                        "background": "#121414",
+                        "on-secondary-fixed": "#00210c",
+                        "secondary": "#4ae183",
+                        "surface": "#121414",
+                        "primary-fixed": "#d9e2ff",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#690001",
+                        "outline-variant": "#434653",
+                        "on-tertiary-container": "#ffbeb5",
+                        "tertiary-fixed": "#ffdad5",
+                        "inverse-on-surface": "#2f3131",
+                        "on-primary-fixed": "#001945",
+                        "surface-dim": "#121414",
+                        "inverse-primary": "#1d59c1",
+                        "surface-container-high": "#282a2b",
+                        "surface-variant": "#333535",
+                        "surface-container-highest": "#333535",
+                        "surface-tint": "#b0c6ff",
+                        "outline": "#8d909e",
+                        "secondary-container": "#06bb63",
+                        "on-tertiary-fixed-variant": "#910807"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "xl": "64px",
+                        "base": "4px",
+                        "lg": "40px",
+                        "xs": "8px",
+                        "md": "24px",
+                        "sm": "16px",
+                        "margin-desktop": "32px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Hanken Grotesk"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-md": ["Hanken Grotesk"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-md": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0a0a0a;
+            color: #e2e2e2;
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .trend-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 3s linear forwards;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: 0; }
+        }
+        .heatmap-cell:hover {
+            outline: 1px solid #4ae183;
+            z-index: 10;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-lowest text-primary dark:text-primary-fixed-dim docked full-width top-0 sticky z-50 border-b border-white/10 flex justify-between items-center px-margin-desktop w-full h-16">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="clinical_notes">clinical_notes</span>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">Clinical Admin Portal</h1>
+</div>
+<div class="flex items-center gap-md">
+<nav class="hidden md:flex gap-md h-full">
+<a class="flex items-center text-on-surface-variant hover:bg-surface-bright/10 transition-colors px-xs cursor-pointer active:opacity-80 transition-all font-body-md text-body-md" href="#">Overview</a>
+<a class="flex items-center text-primary border-b-2 border-primary hover:bg-surface-bright/10 transition-colors px-xs cursor-pointer active:opacity-80 transition-all font-body-md text-body-md" href="#">Occupancy Trends</a>
+<a class="flex items-center text-on-surface-variant hover:bg-surface-bright/10 transition-colors px-xs cursor-pointer active:opacity-80 transition-all font-body-md text-body-md" href="#">Staffing</a>
+</nav>
+<div class="flex items-center gap-xs cursor-pointer">
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary font-bold text-xs">AU</div>
+<span class="font-body-md text-body-md text-on-surface">Admin User</span>
+</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- NavigationDrawer -->
+<aside class="hidden md:flex flex-col gap-xs p-sm bg-surface-container-low dark:bg-surface-container-low h-screen w-64 fixed left-0 top-16 border-r border-white/5 duration-200 ease-in-out">
+<div class="mb-lg px-xs">
+<div class="flex items-center gap-xs mb-base">
+<span class="font-headline-md text-headline-md text-on-surface">Clinical Admin</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Region North-East</p>
+</div>
+<nav class="flex flex-col gap-xs">
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:bg-surface-variant/50 transition-colors rounded-lg font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                    Dashboard
+                </a>
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:bg-surface-variant/50 transition-colors rounded-lg font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+                    Staff Directory
+                </a>
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:bg-surface-variant/50 transition-colors rounded-lg font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined" data-icon="settings_hospital">settings_heart</span>
+                    Facility Settings
+                </a>
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:bg-surface-variant/50 transition-colors rounded-lg font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+                    Regional Maps
+                </a>
+<a class="flex items-center gap-sm p-sm bg-secondary-container/20 text-secondary font-bold rounded-lg font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+                    Occupancy Trends
+                </a>
+</nav>
+<div class="mt-auto px-sm py-md opacity-40 font-label-sm text-label-sm">
+                V1.2.0
+            </div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-64 p-margin-desktop bg-background min-h-screen overflow-y-auto">
+<div class="max-w-[1440px] mx-auto space-y-md">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-lg">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-surface tracking-tight">Occupancy Forecasting</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-xs">Real-time staffing intelligence and predictive analysis for Region North-East.</p>
+</div>
+<div class="flex gap-sm">
+<button class="bg-surface-container-high hover:bg-surface-bright text-on-surface px-md py-sm rounded-lg flex items-center gap-xs border border-white/10 transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="filter_list">filter_list</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest">Filters</span>
+</button>
+<button class="bg-primary-container hover:bg-blue-700 text-white px-md py-sm rounded-lg flex items-center gap-xs transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="download">download</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest">Export Data</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- 7-Day Forecast vs Actual (Main Chart) -->
+<div class="lg:col-span-8 glass-panel p-md rounded-xl">
+<div class="flex justify-between items-center mb-md">
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Staffing Load Analysis</h3>
+<p class="font-label-sm text-label-sm text-outline">7-Day Predicted vs. Current Staffing Levels</p>
+</div>
+<div class="flex gap-md">
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 rounded-full bg-primary"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Predicted Occupancy</span>
+</div>
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 rounded-full bg-secondary"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Scheduled Staff</span>
+</div>
+</div>
+</div>
+<div class="relative h-[300px] w-full mt-lg">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 1000 300">
+<!-- Grid Lines -->
+<line stroke="rgba(255,255,255,0.05)" stroke-width="1" x1="0" x2="1000" y1="0" y2="0"></line>
+<line stroke="rgba(255,255,255,0.05)" stroke-width="1" x1="0" x2="1000" y1="100" y2="100"></line>
+<line stroke="rgba(255,255,255,0.05)" stroke-width="1" x1="0" x2="1000" y1="200" y2="200"></line>
+</svg></div></div></div></div></main></div></body></html>

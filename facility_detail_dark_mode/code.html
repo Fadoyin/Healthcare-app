@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clinical Admin Portal - Facility Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#1a1c1c",
+                    "on-surface-variant": "#c3c6d5",
+                    "error": "#ffb4ab",
+                    "surface-container-lowest": "#0c0f0f",
+                    "primary-fixed-dim": "#b0c6ff",
+                    "on-secondary-container": "#00431f",
+                    "on-surface": "#e2e2e2",
+                    "on-secondary": "#003919",
+                    "on-error": "#690005",
+                    "tertiary-fixed-dim": "#ffb4a9",
+                    "secondary-fixed-dim": "#4ae183",
+                    "surface-container": "#1e2020",
+                    "tertiary-container": "#aa2017",
+                    "on-secondary-fixed-variant": "#005228",
+                    "on-primary-container": "#bcceff",
+                    "on-primary": "#002c6f",
+                    "surface-bright": "#37393a",
+                    "secondary-fixed": "#6bfe9c",
+                    "primary-container": "#0f52ba",
+                    "primary": "#b0c6ff",
+                    "on-primary-fixed-variant": "#00419c",
+                    "on-background": "#e2e2e2",
+                    "error-container": "#93000a",
+                    "tertiary": "#ffb4a9",
+                    "on-tertiary-fixed": "#410000",
+                    "inverse-surface": "#e2e2e2",
+                    "background": "#121414",
+                    "on-secondary-fixed": "#00210c",
+                    "secondary": "#4ae183",
+                    "surface": "#121414",
+                    "primary-fixed": "#d9e2ff",
+                    "on-error-container": "#ffdad6",
+                    "on-tertiary": "#690001",
+                    "outline-variant": "#434653",
+                    "on-tertiary-container": "#ffbeb5",
+                    "tertiary-fixed": "#ffdad5",
+                    "inverse-on-surface": "#2f3131",
+                    "on-primary-fixed": "#001945",
+                    "surface-dim": "#121414",
+                    "inverse-primary": "#1d59c1",
+                    "surface-container-high": "#282a2b",
+                    "surface-variant": "#333535",
+                    "surface-container-highest": "#333535",
+                    "surface-tint": "#b0c6ff",
+                    "outline": "#8d909e",
+                    "secondary-container": "#06bb63",
+                    "on-tertiary-fixed-variant": "#910807"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "xl": "64px",
+                    "base": "4px",
+                    "lg": "40px",
+                    "xs": "8px",
+                    "md": "24px",
+                    "sm": "16px",
+                    "margin-desktop": "32px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Hanken Grotesk"],
+                    "body-lg": ["Inter"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "data-mono": ["JetBrains Mono"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "label-sm": ["JetBrains Mono"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0a0a0a;
+            color: #e2e2e2;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .vitals-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-lowest text-primary dark:text-primary-fixed-dim docked full-width top-0 sticky z-50 border-b border-white/10 flex justify-between items-center px-margin-desktop w-full h-16">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="clinical_notes">clinical_notes</span>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">Clinical Admin Portal</h1>
+</div>
+<nav class="hidden md:flex gap-md items-center">
+<div class="cursor-pointer active:opacity-80 transition-all text-on-surface-variant hover:bg-surface-bright/10 px-base py-base">System Status</div>
+<div class="cursor-pointer active:opacity-80 transition-all text-primary border-b-2 border-primary px-base py-base">Facility Details</div>
+<div class="cursor-pointer active:opacity-80 transition-all text-on-surface-variant hover:bg-surface-bright/10 px-base py-base">Help Desk</div>
+</nav>
+<div class="flex items-center gap-xs">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-xs">AU</div>
+<span class="hidden sm:block font-label-sm text-label-sm text-on-surface">Admin User</span>
+</div>
+</header>
+<div class="flex min-h-[calc(100vh-64px)]">
+<!-- NavigationDrawer -->
+<aside class="hidden lg:flex flex-col gap-xs p-sm bg-surface-container-low dark:bg-surface-container-low text-secondary dark:text-secondary-fixed-dim h-screen w-64 fixed left-0 top-16 border-r border-white/5 duration-200 ease-in-out">
+<div class="flex flex-col mb-lg px-xs">
+<div class="flex items-center gap-sm mb-xs">
+<div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface" data-icon="account_circle">account_circle</span>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-on-surface leading-none">Clinical Admin</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Region North-East</p>
+</div>
+</div>
+</div>
+<nav class="flex flex-col gap-xs flex-grow">
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="font-label-sm text-label-sm">Staff Directory</span>
+</a>
+<a class="flex items-center gap-sm p-sm bg-secondary-container/20 text-secondary font-bold rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="settings_hospital">settings_heart</span>
+<span class="font-label-sm text-label-sm">Facility Settings</span>
+</a>
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-label-sm text-label-sm">Regional Maps</span>
+</a>
+<a class="flex items-center gap-sm p-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span class="font-label-sm text-label-sm">Occupancy Trends</span>
+</a>
+</nav>
+<div class="mt-auto pt-md border-t border-white/5">
+<p class="font-label-sm text-label-sm text-outline px-xs">V1.2.0</p>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-grow lg:ml-64 p-margin-desktop bg-background flex flex-col gap-md">
+<!-- Breadcrumbs & Actions -->
+<div class="flex justify-between items-end">
+<div>
+<nav class="flex items-center gap-xs text-outline font-label-sm text-label-sm mb-xs">
+<span class="hover:text-primary cursor-pointer">Region North-East</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface">General Hospital Central</span>
+</nav>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">General Hospital Central</h2>
+</div>
+<div class="flex gap-sm">
+<button class="px-md py-sm border border-white/20 text-on-surface font-label-sm text-label-sm rounded hover:bg-white/5 transition-all flex items-center gap-xs">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+                        View Map
+                    </button>
+<button class="px-md py-sm bg-primary-container text-white font-label-sm text-label-sm rounded hover:opacity-90 transition-all flex items-center gap-xs">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                        New Admission
+                    </button>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Occupancy Overview (Live Bed Counts) -->
+<section class="col-span-12 lg:col-span-8 grid grid-cols-3 gap-md">
+<div class="col-span-3 lg:col-span-1 bg-surface-container-low border border-white/10 p-md rounded-xl flex flex-col justify-between min-h-[160px]">
+<div>
+<p class="font-label-sm text-label-sm text-outline mb-base flex justify-between">
+                                TOTAL BEDS
+                                <span class="vitals-pulse text-secondary">● LIVE</span>
+</p>
+<h3 class="font-data-mono text-[42px] leading-none text-on-surface">412</h3>
+</div>
+<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full" style="width: 88%;"></div>
+</div>
+<p class="font-label-sm text-label-sm text-secondary">88% Occupied</p>
+</div>
+<div class="col-span-3 lg:col-span-1 bg-surface-container-low border border-white/10 p-md rounded-xl flex flex-col justify-between min-h-[160px]">
+<div>
+<p class="font-label-sm text-label-sm text-outline mb-base">ICU CAPACITY</p>
+<h3 class="font-data-mono text-[42px] leading-none text-tertiary">14</h3>
+</div>
+<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full" style="width: 92%;"></div>
+</div>
+<p class="font-label-sm text-label-sm text-tertiary">92% Critical</p>
+</div>
+<div class="col-span-3 lg:col-span-1 bg-surface-container-low border border-white/10 p-md rounded-xl flex flex-col justify-between min-h-[160px]">
+<div>
+<p class="font-label-sm text-label-sm text-outline mb-base">ER WAIT TIME</p>
+<h3 class="font-data-mono text-[42px] leading-none text-primary">18m</h3>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Avg. wait time currently decreasing</p>
+</div>
+<!-- Department Breakdown -->
+<div class="col-span-3 bg-surface-container-low border border-white/10 rounded-xl overflow-hidden">
+<div class="p-md border-b border-white/5 flex justify-between items-center">
+<h4 class="font-headline-md text-headline-md text-on-surface">Department Status</h4>
+<span class="material-symbols-outlined text-outline cursor-pointer">more_vert</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-container-lowest border-b border-white/5">
+<tr>
+<th class="px-md py-sm font-label-sm text-label-sm text-outline">DEPARTMENT</th>
+<th class="px-md py-sm font-label-sm text-label-sm text-outline">CAPACITY</th>
+<th class="px-md py-sm font-label-sm text-label-sm text-outline">STAFF ON-DUTY</th>
+<th class="px-md py-sm font-label-sm text-label-sm text-outline">TREND</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<tr class="hover:bg-surface-bright/5 transition-colors">
+<td class="px-md py-md font-body-md text-on-surface">Cardiology (Ward A)</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-xs">
+<span class="font-data-mono">42/45</span>
+<div class="w-16 h-2 bg-surface-variant rounded-full"><div class="bg-secondary-container h-full rounded-full" style="width: 93%;"></div></div>
+</div>
+</td>
+<td class="px-md py-md font-data-mono">12 / 14</td>
+<td class="px-md py-md text-tertiary">
+<span class="material-symbols-outlined">trending_up</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright/5 transition-colors">
+<td class="px-md py-md font-body-md text-on-surface">Oncology (Ward B)</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-xs">
+<span class="font-data-mono">28/30</span>
+<div class="w-16 h-2 bg-surface-variant rounded-full"><div class="bg-secondary-container h-full rounded-full" style="width: 93%;"></div></div>
+</div>
+</td>
+<td class="px-md py-md font-data-mono">08 / 10</td>
+<td class="px-md py-md text-secondary">
+<span class="material-symbols-outlined">trending_down</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright/5 transition-colors">
+<td class="px-md py-md font-body-md text-on-surface">Pediatrics</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-xs">
+<span class="font-data-mono">15/40</span>
+<div class="w-16 h-2 bg-surface-variant rounded-full"><div class="bg-secondary-container h-full rounded-full" style="width: 37%;"></div></div>
+</div>
+</td>
+<td class="px-md py-md font-data-mono">15 / 15</td>
+<td class="px-md py-md text-outline">
+<span class="material-symbols-outlined">trending_flat</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Urgent Alerts & Staff -->
+<section class="col-span-12 lg:col-span-4 flex flex-col gap-md">
+<!-- Critical Alerts -->
+<div class="bg-surface-container-low border border-white/10 rounded-xl p-md">
+<div class="flex items-center gap-xs mb-md text-tertiary">
+<span class="material-symbols-outlined" data-weight="fill">warning</span>
+<h4 class="font-headline-md text-headline-md">Critical Alerts</h4>
+</div>
+<div class="space-y-sm">
+<div class="p-sm bg-error-container/20 border-l-4 border-error rounded flex gap-sm">
+<span class="material-symbols-outlined text-error" data-icon="medical_services">medical_services</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-error-container font-bold">Oxygen Supply Low</p>
+<p class="font-body-md text-xs text-on-surface-variant">Storage tank 04 pressure below 15% threshold.</p>
+</div>
+</div>
+<div class="p-sm bg-tertiary-container/20 border-l-4 border-tertiary rounded flex gap-sm">
+<span class="material-symbols-outlined text-tertiary" data-icon="person_alert">person_alert</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-tertiary-container font-bold">Understaffed: ICU Night</p>
+<p class="font-body-md text-xs text-on-surface-variant">Shift coverage deficient for 22:00-06:00 window.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Active Staff List -->
+<div class="bg-surface-container-low border border-white/10 rounded-xl p-md flex-grow">
+<div class="flex justify-between items-center mb-md">
+<h4 class="font-headline-md text-headline-md text-on-surface">Active Staff</h4>
+<span class="font-label-sm text-label-sm text-secondary">64 Active</span>
+</div>
+<div class="space-y-md">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional medical headshot of a doctor in surgical scrubs, wearing a stethoscope, against a dark, minimalist clinical background. The lighting is focused and high-contrast, matching a professional dark mode admin portal aesthetic with deep shadows and cool blue-tinted highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9pJvIK4fUhIdECYSi2hP4teQdBTsIOwqYBxLQH8eeW9BEUyvhN03FLzxfZMNGF9txMjfxOmMQDMPuHBCx2A7g7gYp82WyzntuWhfbcMQjGMuM3iTSR3LQSHFsP8q3GBPIMtmu8JtU52NYQJDj91ZYDWjvjg9GD74sCmX1YwFaKyvu5LMYobcaHihlZbkJl7ycBmUQGLEsyax3Jb6L1PMZ5HEDFopjaXd-o4l8xktsw5envYcFAZPCTHY9YS0u1JPR0o895oDzHr8"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-secondary rounded-full border-2 border-surface-container-low"></div>
+</div>
+<div class="flex-grow">
+<p class="font-label-sm text-label-sm text-on-surface">Dr. Sarah Chen</p>
+<p class="text-[10px] text-outline uppercase tracking-wider">Chief Surgeon • Ward A</p>
+</div>
+<span class="material-symbols-outlined text-outline cursor-pointer hover:text-primary">chat_bubble</span>
+</div>
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A clinical portrait of a male head nurse in a modern dark-colored uniform, professional and alert expression. The background is a blurred high-tech medical environment with subtle neon blue indicators. The image is rendered in a sharp, low-key lighting style to maintain visual continuity with a premium dark dashboard UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBU0Cloblx5E0kg7LYREzCkna4_qEV9ZG-YCaa4wHVivrIr0gByRq-sOAeHY-FEbBDtHuzL-hyOUyznDEJxe90IMrJ7JdnVn3YANltL-pgOTWzPYgnBG1AwLBiMWfzExaxNLMA2GJoEJ0_V5GAmBCh2iGRjMUa6tVZeYNUUN0nrFqxrNaKrtv2b3h6pjCvUWYwVLIqiW2FjpLsJFmOfzOfmUzcvaxLvygzWL5W9VZBovM5v8dhYxaND1Ggte-lRVJg9q5I90a39K3U"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-secondary rounded-full border-2 border-surface-container-low"></div>
+</div>
+<div class="flex-grow">
+<p class="font-label-sm text-label-sm text-on-surface">Marcus Thorne</p>
+<p class="text-[10px] text-outline uppercase tracking-wider">Head Nurse • ICU</p>
+</div>
+<span class="material-symbols-outlined text-outline cursor-pointer hover:text-primary">chat_bubble</span>
+</div>
+<div class="flex items-center gap-sm opacity-60">
+<div class="w-10 h-10 rounded-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a medical professional in dark scrubs, smiling warmly but maintaining a serious tone. High-quality digital photography with a cinematic shallow depth of field, set against a dark architectural clinic interior. Accentuated with subtle cyan and magenta color grading to match the technical minimalism of the brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7RpCfqKuKfwcS5g9GwRk0R6mTnT-pek7IpWf2V4AYZOKPsaY2JXcWToAu1ke5f8LoBW01ks0LX5gWcuPJDSC7rSM1GrWbGakeggKdwpCUTty36tM9Ai1ePWQj51iJFwbR3OnnhQ_JwXdBb7_LpKfEJvMDV04TDJ-TUU9EjSsb0tJMWP_OBWo4wzjW5ILOACaoeT28EbQS_2EeH5vq_Nx-mmqZ-DkwyLIN80-k7zjZOMWQ5u6YkATGfdiR5EAHnRyU62W3hDsluA4"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-outline rounded-full border-2 border-surface-container-low"></div>
+</div>
+<div class="flex-grow">
+<p class="font-label-sm text-label-sm text-on-surface">Dr. Elena Rodriguez</p>
+<p class="text-[10px] text-outline uppercase tracking-wider">Neurology • Off Duty</p>
+</div>
+<span class="material-symbols-outlined text-outline">more_horiz</span>
+</div>
+</div>
+<button class="w-full mt-md py-sm border border-white/5 hover:bg-white/5 transition-all rounded font-label-sm text-label-sm text-outline">View Full Directory</button>
+</div>
+</section>
+</div>
+<!-- Regional Map Mini-View (Link to Map) -->
+<section class="mt-md bg-surface-container-low border border-white/10 rounded-xl overflow-hidden relative group">
+<div class="absolute top-md left-md z-10 glass-panel p-md rounded-lg max-w-xs">
+<h4 class="font-headline-md text-headline-md text-on-surface mb-xs">Regional Context</h4>
+<p class="font-body-md text-xs text-on-surface-variant mb-md">General Hospital Central is the primary trauma hub for Sector 07. Nearest diversion site is Memorial North (4.2 miles).</p>
+<button class="px-md py-sm bg-primary text-on-primary font-bold rounded-lg w-full">Switch to Map View</button>
+</div>
+<div class="h-64 bg-surface-container-highest relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] to-transparent z-0"></div>
+<div class="w-full h-full opacity-40 grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="A sophisticated dark-themed digital map of a city sector showing medical facility nodes connected by glowing data lines. The map uses a palette of obsidian, deep grays, and vibrant electric blue outlines. It features subtle topographical data and pulsing markers indicating live hospital status. High-tech, technical minimalist aesthetic." data-location="New York City" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCNQ357rhZ5PlldUdBqfaMeNlHl61fT2EOD3b6A4bdqu7VjenbnLvrkYZG6VoIgKVsTjidfvCwWn4I8JEbm8Frz5TpYID6sOB8FQgpkBxntPPEu8pQy9kHshLlTmRrBG6N_erI9IHBOorLIXHD1t-22U4khYIFVN831p-nHwauFfslDeUxEFUBbPuxZNMEIzMirBoNRKfI8Pc5ewGRkAb3eejJ0DuUGmhOSxn2uDeop1XqXDkaMd09MAVv7Zjq1mYG6tTOdxZ85z0w')"></div>
+<!-- Decorative Map Elements -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-primary rounded-full vitals-pulse shadow-[0_0_20px_rgba(176,198,255,0.8)]"></div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest text-outline font-label-sm text-label-sm w-full py-md border-t border-white/5 flex justify-between items-center px-margin-desktop mt-auto">
+<p>© 2024 Clinical Systems Inc. Confidential Medical Data.</p>
+<div class="flex gap-md">
+<a class="transition-opacity hover:text-primary" href="#">Support</a>
+<a class="transition-opacity hover:text-primary" href="#">Privacy Policy</a>
+<a class="transition-opacity hover:text-primary" href="#">Audit Logs</a>
+</div>
+</footer>
+</main>
+</div>
+<!-- Micro-Interaction Script -->
+<script>
+        document.querySelectorAll('.cursor-pointer').forEach(el => {
+            el.addEventListener('click', function() {
+                this.classList.add('scale-95');
+                setTimeout(() => this.classList.remove('scale-95'), 100);
+            });
+        });
+
+        // Simulating some live data movement
+        setInterval(() => {
+            const values = document.querySelectorAll('.font-data-mono');
+            values.forEach(val => {
+                if(Math.random() > 0.8) {
+                    val.style.opacity = '0.5';
+                    setTimeout(() => val.style.opacity = '1', 150);
+                }
+            });
+        }, 3000);
+    </script>
+</body></html>

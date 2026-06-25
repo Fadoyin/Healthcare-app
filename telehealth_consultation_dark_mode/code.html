@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html class="h-full dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hanken+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#ffb4a9",
+                    "on-secondary": "#003919",
+                    "primary-container": "#0f52ba",
+                    "on-tertiary": "#690001",
+                    "on-secondary-fixed": "#00210c",
+                    "outline": "#8d909e",
+                    "on-tertiary-fixed": "#410000",
+                    "primary-fixed": "#d9e2ff",
+                    "on-tertiary-container": "#ffbeb5",
+                    "on-surface": "#e2e2e2",
+                    "surface-variant": "#333535",
+                    "error-container": "#93000a",
+                    "on-primary-fixed": "#001945",
+                    "on-surface-variant": "#c3c6d5",
+                    "surface-tint": "#b0c6ff",
+                    "tertiary": "#ffb4a9",
+                    "surface-bright": "#37393a",
+                    "on-error-container": "#ffdad6",
+                    "surface-container-low": "#1a1c1c",
+                    "secondary-container": "#06bb63",
+                    "secondary-fixed": "#6bfe9c",
+                    "tertiary-container": "#aa2017",
+                    "on-error": "#690005",
+                    "surface-container-highest": "#333535",
+                    "inverse-surface": "#e2e2e2",
+                    "inverse-primary": "#1d59c1",
+                    "on-primary": "#002c6f",
+                    "surface-container": "#1e2020",
+                    "secondary": "#4ae183",
+                    "surface": "#121414",
+                    "on-secondary-container": "#00431f",
+                    "surface-container-high": "#282a2b",
+                    "on-secondary-fixed-variant": "#005228",
+                    "on-background": "#e2e2e2",
+                    "outline-variant": "#434653",
+                    "surface-dim": "#121414",
+                    "primary-fixed-dim": "#b0c6ff",
+                    "secondary-fixed-dim": "#4ae183",
+                    "primary": "#b0c6ff",
+                    "inverse-on-surface": "#2f3131",
+                    "surface-container-lowest": "#0c0f0f",
+                    "on-primary-fixed-variant": "#00419c",
+                    "on-tertiary-fixed-variant": "#910807",
+                    "tertiary-fixed": "#ffdad5",
+                    "on-primary-container": "#bcceff",
+                    "background": "#121414",
+                    "error": "#ffb4ab"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "xl": "64px",
+                    "margin-desktop": "32px",
+                    "xs": "8px",
+                    "lg": "40px",
+                    "margin-mobile": "16px",
+                    "md": "24px",
+                    "sm": "16px",
+                    "base": "4px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-sm": ["JetBrains Mono"],
+                    "display-lg": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "data-mono": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-btn { font-variation-settings: 'FILL' 1; }
+        .glass-overlay {
+            background: rgba(18, 20, 20, 0.7);
+            backdrop-filter: blur(12px);
+        }
+        .transition-drawer {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .timer-glow {
+            animation: pulse-opacity 2s infinite ease-in-out;
+        }
+        @keyframes pulse-opacity {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        body {
+          min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md h-full overflow-hidden flex flex-col">
+<!-- Top App Bar (Telehealth Context) -->
+<header class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-md px-md h-16 flex items-center justify-between border-b border-outline-variant/30">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant">
+<img alt="Dr. Sarah Jenkins" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmxl2WeL3I4-grnVOMzHfKz4aTwCpm1lRwyJfNEj-ExiDeWxV9Cjf8U2iSFWmHXDRssmVAGgs4vr9BXtISipmJyXL4XDL725AsAzxiw-OHx0ccILQKE30boW8XUnb-Zm4cszTo831iX3wzoAQh-zOJzTXgZ89YD92e8C3T4PdaBh3AJup9mesb3rHolSQojI2wfFQkNHtenYv8saoFe8DldpLCF_gkS6Rc0pkMNmwtWH7v8Jp5LeqZTiBvbHn79nGxLYnNtf83M6s"/>
+</div>
+<div>
+<p class="font-headline-md text-sm leading-tight text-on-surface">Dr. Sarah Jenkins</p>
+<p class="font-label-sm text-on-surface-variant">Telehealth Consultation</p>
+</div>
+</div>
+<div class="bg-error-container px-3 py-1 rounded-full flex items-center gap-xs timer-glow">
+<span class="material-symbols-outlined text-[14px] text-on-error-container" style="font-variation-settings: 'FILL' 1;">fiber_manual_record</span>
+<span class="font-label-sm text-on-error-container font-mono" id="consultation-timer">12:45</span>
+</div>
+</header>
+<!-- Main Content: Video Feed Area -->
+<main class="relative flex-grow w-full bg-black">
+<!-- Provider/Patient Large Feed -->
+<div class="absolute inset-0 w-full h-full">
+<div class="w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBQ3gbAxJuy8VvnvIVT3i5oWPWz3V-lKKJeSEXASdlJPCH2QYtMnJAJ-QboLyk-_wiP2iced7VP23HW82FY3sk-Vpphp4XKZSsrzbevMqGj90aa_wk8ktz7mDYzjG2fLnoPUw_j4ltXFI6fsC4CypqUY3dRfkZQACeKa8eCmt-ssJxdDdlMJXumFi30qVGOWfiZMxITcV-hJtYIpiq7QeZw_hl5jMVn60-oCFqz6Tf9Pjao2sUsudBWjly4K7xUqmReP7suSmk1BGE')"></div>
+</div>
+<!-- PIP (Self View) -->
+<div class="absolute top-20 right-4 w-28 h-40 rounded-xl overflow-hidden border-2 border-outline-variant/50 shadow-2xl z-20">
+<div class="w-full h-full bg-cover bg-center scale-x-[-1]" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCmz_YszMdIHW8GlfnU3DbtLnR3BkzJL1NIA3hryJ0DUX6ALP7gJNPKEp1fS-27QxvHQHiCzXyIOtvicCaN_iL9EmUDVITuZ15i0BIrv8YA-2lKDCAc2kpXfGVfPLjxYo_UW2KDZSazjVYdXB41RXj4PmwzWQxeL8_oocLHm-uCooa_pE_saNLEYCeqkZx1ItZEC3jMnBhWugkrk8mvTkUTtTkOC2ekRvyVItK8nYwru3EtYzhrHIeRI11-jGeFrRkpyke9SqJo94I')"></div>
+<div class="absolute bottom-1 left-1 bg-surface/60 px-1 rounded text-[8px] text-on-surface font-label-sm">You</div>
+</div>
+<!-- Clinical Notes Floating Action -->
+<button class="absolute bottom-32 right-4 w-12 h-12 bg-primary-container text-on-primary-container rounded-full shadow-lg flex items-center justify-center z-20 active:scale-95 transition-transform" id="notes-trigger">
+<span class="material-symbols-outlined">description</span>
+</button>
+<!-- Call Controls Overlay -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-md px-6 py-4 glass-overlay rounded-full border border-outline-variant/30 z-20">
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-surface-variant/40 hover:bg-surface-variant text-on-surface transition-colors" onclick="this.classList.toggle('bg-error-container')">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-surface-variant/40 hover:bg-surface-variant text-on-surface transition-colors" onclick="this.classList.toggle('bg-error-container')">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="w-14 h-14 rounded-full flex items-center justify-center bg-error-container text-on-error-container shadow-lg active:scale-95 transition-transform" onclick="window.location.reload()">
+<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">call_end</span>
+</button>
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-surface-variant/40 hover:bg-surface-variant text-on-surface transition-colors" id="chat-trigger">
+<span class="material-symbols-outlined">chat</span>
+</button>
+<button class="w-12 h-12 rounded-full flex items-center justify-center bg-surface-variant/40 hover:bg-surface-variant text-on-surface transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</main>
+<!-- Chat / File Sharing Drawer -->
+<div class="fixed inset-y-0 right-0 w-full md:w-96 bg-surface-container-high z-[60] shadow-2xl transition-drawer translate-x-full flex flex-col" id="chat-drawer">
+<div class="h-16 px-md flex items-center justify-between border-b border-outline-variant">
+<h3 class="font-headline-md text-primary">Chat &amp; Files</h3>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-highest rounded-full" id="chat-close">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-grow overflow-y-auto p-md space-y-md" id="chat-messages">
+<div class="flex flex-col items-start gap-xs max-w-[85%]">
+<div class="bg-surface-container-lowest p-md rounded-xl rounded-tl-none border border-outline-variant">
+<p class="text-body-md text-on-surface">Hello! I've attached your lab results from yesterday. Please take a look while we discuss.</p>
+</div>
+<span class="text-[10px] font-label-sm text-on-surface-variant ml-1">Dr. Sarah • 12:42</span>
+</div>
+<!-- File Attachment Card -->
+<div class="flex flex-col items-start gap-xs w-full">
+<div class="w-full bg-surface-container-low p-sm rounded-xl border border-outline-variant flex items-center gap-sm">
+<div class="w-10 h-10 bg-primary-container/20 text-primary rounded flex items-center justify-center">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<div class="flex-grow overflow-hidden">
+<p class="text-body-md font-semibold truncate text-on-surface">Lab_Results_Oct2023.pdf</p>
+<p class="text-[10px] text-on-surface-variant uppercase font-label-sm">4.2 MB • PDF Document</p>
+</div>
+<button class="p-2 text-primary">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col items-end gap-xs max-w-[85%] ml-auto">
+<div class="bg-primary-container text-on-primary-container p-md rounded-xl rounded-tr-none">
+<p class="text-body-md">Thank you, doctor. I am opening them now. The values seem a bit higher than last time.</p>
+</div>
+<span class="text-[10px] font-label-sm text-on-surface-variant mr-1">You • 12:44</span>
+</div>
+</div>
+<div class="p-md border-t border-outline-variant bg-surface-container-lowest">
+<div class="flex items-center gap-sm bg-surface-container-low rounded-full px-4 py-2 border border-outline-variant">
+<button class="text-on-surface-variant">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<input class="flex-grow bg-transparent border-none focus:ring-0 text-body-md text-on-surface placeholder:text-on-surface-variant" placeholder="Type a message..." type="text"/>
+<button class="text-primary font-bold">
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notes Overlay Modal (Mobile View) -->
+<div class="fixed inset-0 bg-black/80 z-[70] hidden flex items-center justify-center p-md" id="notes-modal">
+<div class="bg-surface-container-high w-full max-w-lg rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
+<div class="p-lg border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">edit_note</span>
+<h2 class="font-headline-md text-primary">Clinical Notes</h2>
+</div>
+<button class="p-2 hover:bg-surface-container-highest rounded-full" id="notes-close">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-lg overflow-y-auto">
+<div class="space-y-lg">
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-sm">Observation Tags</label>
+<div class="flex flex-wrap gap-xs">
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-label-sm font-label-sm">Follow-up Required</span>
+<span class="px-3 py-1 bg-surface-container-highest text-on-surface-variant rounded-full text-label-sm font-label-sm border border-outline-variant cursor-pointer">+ Add Tag</span>
+</div>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-sm">Patient Concerns</label>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary h-32" placeholder="Start typing clinical notes here..."></textarea>
+</div>
+<div class="bg-surface-container-low p-md rounded-xl border border-outline-variant">
+<div class="flex items-center gap-sm text-primary mb-xs">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-sm uppercase">Secure Sync Enabled</span>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-tight">These notes are end-to-end encrypted and will be automatically synced to the patient's EHR record upon session termination.</p>
+</div>
+</div>
+</div>
+<div class="p-lg border-t border-outline-variant bg-surface-container-lowest rounded-b-xl flex justify-end gap-md">
+<button class="px-lg py-sm text-primary font-semibold hover:bg-surface-container-highest rounded-lg transition-colors">Discard Draft</button>
+<button class="px-xl py-sm bg-primary text-on-primary font-semibold rounded-lg shadow-md hover:bg-primary-fixed transition-all">Save Notes</button>
+</div>
+</div>
+</div>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 -z-10 bg-background"></div>
+<script>
+        // UI Interaction Logic
+        const chatTrigger = document.getElementById('chat-trigger');
+        const chatDrawer = document.getElementById('chat-drawer');
+        const chatClose = document.getElementById('chat-close');
+        
+        const notesTrigger = document.getElementById('notes-trigger');
+        const notesModal = document.getElementById('notes-modal');
+        const notesClose = document.getElementById('notes-close');
+
+        // Drawer Control
+        chatTrigger.addEventListener('click', () => {
+            chatDrawer.classList.remove('translate-x-full');
+        });
+
+        chatClose.addEventListener('click', () => {
+            chatDrawer.classList.add('translate-x-full');
+        });
+
+        // Modal Control
+        notesTrigger.addEventListener('click', () => {
+            notesModal.classList.remove('hidden');
+        });
+
+        notesClose.addEventListener('click', () => {
+            notesModal.classList.add('hidden');
+        });
+
+        // Close modal on backdrop click
+        notesModal.addEventListener('click', (e) => {
+            if (e.target === notesModal) notesModal.classList.add('hidden');
+        });
+
+        // Live Timer Logic
+        let seconds = 765; // 12:45
+        const timerEl = document.getElementById('consultation-timer');
+        setInterval(() => {
+            seconds++;
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            timerEl.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+
+        // Escape key listeners
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                chatDrawer.classList.add('translate-x-full');
+                notesModal.classList.add('hidden');
+            }
+        });
+    </script>
+</body></html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Holiday Management | CareFlow</title>
+<!-- Google Fonts: Inter, Hanken Grotesk & JetBrains Mono -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Design System Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#ffb4a9",
+                    "on-secondary": "#003919",
+                    "primary-container": "#0f52ba",
+                    "on-tertiary": "#690001",
+                    "on-secondary-fixed": "#00210c",
+                    "outline": "#8d909e",
+                    "on-tertiary-fixed": "#410000",
+                    "primary-fixed": "#d9e2ff",
+                    "on-tertiary-container": "#ffbeb5",
+                    "on-surface": "#e2e2e2",
+                    "surface-variant": "#333535",
+                    "error-container": "#93000a",
+                    "on-primary-fixed": "#001945",
+                    "on-surface-variant": "#c3c6d5",
+                    "surface-tint": "#b0c6ff",
+                    "tertiary": "#ffb4a9",
+                    "surface-bright": "#37393a",
+                    "on-error-container": "#ffdad6",
+                    "surface-container-low": "#1a1c1c",
+                    "secondary-container": "#06bb63",
+                    "secondary-fixed": "#6bfe9c",
+                    "tertiary-container": "#aa2017",
+                    "on-error": "#690005",
+                    "surface-container-highest": "#333535",
+                    "inverse-surface": "#e2e2e2",
+                    "inverse-primary": "#1d59c1",
+                    "on-primary": "#002c6f",
+                    "surface-container": "#1e2020",
+                    "secondary": "#4ae183",
+                    "surface": "#121414",
+                    "on-secondary-container": "#00431f",
+                    "surface-container-high": "#282a2b",
+                    "on-secondary-fixed-variant": "#005228",
+                    "on-background": "#e2e2e2",
+                    "outline-variant": "#434653",
+                    "surface-dim": "#121414",
+                    "primary-fixed-dim": "#b0c6ff",
+                    "secondary-fixed-dim": "#4ae183",
+                    "primary": "#b0c6ff",
+                    "inverse-on-surface": "#2f3131",
+                    "surface-container-lowest": "#0c0f0f",
+                    "on-primary-fixed-variant": "#00419c",
+                    "on-tertiary-fixed-variant": "#910807",
+                    "tertiary-fixed": "#ffdad5",
+                    "on-primary-container": "#bcceff",
+                    "background": "#121414",
+                    "error": "#ffb4ab"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "xl": "64px",
+                    "margin-desktop": "32px",
+                    "xs": "8px",
+                    "lg": "40px",
+                    "margin-mobile": "16px",
+                    "md": "24px",
+                    "sm": "16px",
+                    "base": "4px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-sm": ["JetBrains Mono"],
+                    "display-lg": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "data-mono": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .scrollbar-hide::-webkit-scrollbar { display: none; }
+      .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+      
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+      }
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen pb-24 md:pb-0">
+<!-- TopAppBar Shell -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant">
+<div class="flex items-center justify-between px-md h-16 w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Professional studio portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNpMuCmduzxTuFuNBwbAfjazAKQa11PWAXRPLvykklUXR9y2VSgx86CXKhjVOPiFrhVSBzT2Qa0mMcylOLDcsjD0I-cxAkc1WzSoy53sR6EZO6Wrvo841jL9mNNInfKXRkky1LtOk8jypPaajLVIUGUlS8GFoPEYONvY_kcEGHmqgp_kFnoqkNPyzAhFQXmXlPqphKH0M8RhYJOcN0vlqS3bQLw_wWiN7YrBoQW6SpglI8W2xu2eqTAcKBAArR3PQihDZhjDRef1E"/>
+</div>
+<span class="font-headline-md text-headline-md font-extrabold text-primary">CareFlow</span>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors duration-200">
+<span class="material-symbols-outlined text-primary">location_on</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 px-md md:px-lg max-w-container-max mx-auto space-y-lg">
+<!-- Hero Section: Leave Balance & Quick Stats -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<!-- Balance Card -->
+<div class="md:col-span-2 bg-primary-container p-lg rounded-xl text-on-primary-container relative overflow-hidden shadow-lg border border-primary/20">
+<div class="relative z-10 flex flex-col justify-between h-full">
+<div>
+<h2 class="font-headline-md text-headline-md opacity-90">Annual Leave Balance</h2>
+<div class="flex items-baseline gap-base mt-base">
+<span class="text-5xl font-bold">14</span>
+<span class="font-headline-md text-headline-md">days remaining</span>
+</div>
+</div>
+<div class="mt-xl flex items-center gap-md">
+<div class="flex-1 bg-white/10 h-2 rounded-full overflow-hidden">
+<div class="bg-white h-full w-[65%]" style="transition: width 1s ease-out"></div>
+</div>
+<span class="font-label-sm text-label-sm">26 days total</span>
+</div>
+</div>
+<div class="absolute -right-12 -bottom-12 w-48 h-48 bg-white/5 rounded-full blur-3xl"></div>
+</div>
+<!-- Stats Card -->
+<div class="bg-surface-container border border-outline-variant p-lg rounded-xl flex flex-col justify-between">
+<div>
+<h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Next Approved Break</h3>
+<p class="font-headline-md text-headline-md mt-xs text-on-surface">Dec 20 - Dec 28</p>
+</div>
+<div class="mt-md pt-md border-t border-outline-variant flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">beach_access</span>
+<span class="text-body-md font-medium text-on-surface">Winter Holiday (8 days)</span>
+</div>
+</div>
+</section>
+<!-- Dynamic Content Grid -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+<!-- Calendar View -->
+<div class="lg:col-span-8 bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-md flex items-center justify-between border-b border-outline-variant bg-surface-container-high">
+<div class="flex items-center gap-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">November 2024</h3>
+<div class="flex gap-xs">
+<button class="p-1 rounded hover:bg-surface-container-highest transition-colors"><span class="material-symbols-outlined text-on-surface">chevron_left</span></button>
+<button class="p-1 rounded hover:bg-surface-container-highest transition-colors"><span class="material-symbols-outlined text-on-surface">chevron_right</span></button>
+</div>
+</div>
+<div class="flex items-center gap-md text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-full bg-secondary"></span> Leave</div>
+<div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-full bg-tertiary-container"></span> Public</div>
+</div>
+</div>
+<div class="p-base bg-surface-container-lowest">
+<div class="calendar-grid text-center font-label-sm text-label-sm text-on-surface-variant mb-base">
+<div class="py-2">MON</div><div class="py-2">TUE</div><div class="py-2">WED</div><div class="py-2">THU</div><div class="py-2">FRI</div><div class="py-2 text-error">SAT</div><div class="py-2 text-error">SUN</div>
+</div>
+<div class="calendar-grid gap-1">
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-20 bg-surface-container-low rounded-sm">28</div>
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-20 bg-surface-container-low rounded-sm">29</div>
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-20 bg-surface-container-low rounded-sm">30</div>
+<div class="h-20 md:h-24 p-1 text-on-surface-variant opacity-20 bg-surface-container-low rounded-sm">31</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm font-medium text-on-surface">1</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm font-medium text-on-surface">2</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm font-medium text-on-surface">3</div>
+<!-- Row 2 -->
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">4</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">5</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">6</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">7</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">8</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">9</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">10</div>
+<!-- Row 3 Public Holiday -->
+<div class="h-20 md:h-24 p-2 bg-tertiary-container/20 border border-tertiary-container/40 rounded-sm">
+<span class="block text-on-surface">11</span>
+<span class="text-[10px] bg-tertiary-container text-white px-1 rounded block mt-1 truncate">Veterans Day</span>
+</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">12</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">13</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">14</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">15</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">16</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">17</div>
+<!-- Row 4 Approved Leave -->
+<div class="h-20 md:h-24 p-2 bg-secondary/20 border-l-4 border-secondary rounded-sm relative">
+<span class="block font-bold text-on-surface">18</span>
+<span class="text-[10px] text-secondary font-bold mt-1">LEAVE</span>
+</div>
+<div class="h-20 md:h-24 p-2 bg-secondary/20 border-y border-secondary/20 rounded-sm text-on-surface">19</div>
+<div class="h-20 md:h-24 p-2 bg-secondary/20 border-r-4 border-secondary rounded-sm text-on-surface">20</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">21</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">22</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">23</div>
+<div class="h-20 md:h-24 p-2 bg-surface-container-high rounded-sm text-on-surface">24</div>
+</div>
+</div>
+</div>
+<!-- My Requests List -->
+<div class="lg:col-span-4 bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-md border-b border-outline-variant bg-surface-container-high">
+<h3 class="font-headline-md text-headline-md text-on-surface">My Requests</h3>
+</div>
+<div class="flex-1 overflow-y-auto max-h-[500px] scrollbar-hide divide-y divide-outline-variant">
+<!-- Request Item: Pending -->
+<div class="p-md hover:bg-surface-container-highest transition-colors duration-200">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-tertiary-container text-on-primary-container rounded-full">Pending</span>
+<span class="text-body-sm text-on-surface-variant">Nov 2, 2024</span>
+</div>
+<p class="font-body-md font-semibold text-on-surface">Jan 5 - Jan 12, 2025</p>
+<p class="text-body-sm text-on-surface-variant mt-xs">Winter Break • 5 working days</p>
+</div>
+<!-- Request Item: Approved -->
+<div class="p-md hover:bg-surface-container-highest transition-colors duration-200">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-secondary-container text-on-secondary-container rounded-full">Approved</span>
+<span class="text-body-sm text-on-surface-variant">Oct 15, 2024</span>
+</div>
+<p class="font-body-md font-semibold text-on-surface">Dec 20 - Dec 28, 2024</p>
+<p class="text-body-sm text-on-surface-variant mt-xs">Family Holiday • 8 working days</p>
+</div>
+<!-- Request Item: Rejected -->
+<div class="p-md hover:bg-surface-container-highest transition-colors duration-200">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-error-container text-on-error-container rounded-full">Rejected</span>
+<span class="text-body-sm text-on-surface-variant">Sep 12, 2024</span>
+</div>
+<p class="font-body-md font-semibold text-on-surface">Sep 30 - Oct 02, 2024</p>
+<p class="text-body-sm text-on-surface-variant mt-xs italic">"Short staffing for surgery rotation."</p>
+</div>
+<!-- Request Item: Completed -->
+<div class="p-md opacity-50">
+<div class="flex items-start justify-between mb-xs">
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-surface-container-highest text-on-surface-variant rounded-full">Completed</span>
+<span class="text-body-sm text-on-surface-variant">Aug 1, 2024</span>
+</div>
+<p class="font-body-md font-semibold text-on-surface">Aug 15 - Aug 20, 2024</p>
+<p class="text-body-sm text-on-surface-variant mt-xs">Summer Trip • 4 working days</p>
+</div>
+</div>
+<button class="m-md p-2 border border-primary text-primary font-label-sm text-label-sm rounded-lg hover:bg-primary/10 transition-colors duration-200 uppercase tracking-widest">View All History</button>
+</div>
+</section>
+</main>
+<!-- FAB: Request Leave -->
+<button class="fixed bottom-24 right-6 md:bottom-10 md:right-10 flex items-center gap-sm bg-primary-container text-white px-lg py-md rounded-full shadow-2xl hover:brightness-110 hover:scale-105 active:scale-95 transition-all duration-300 z-50 group" id="requestFAB">
+<span class="material-symbols-outlined group-hover:rotate-90 transition-transform duration-300" style="font-variation-settings: 'FILL' 0, 'wght' 600;">add</span>
+<span class="font-label-sm text-label-sm">Request Leave</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-sm py-base bg-surface border-t border-outline-variant pb-safe z-50">
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-primary-container/20 text-primary rounded-full px-4 py-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_today</span>
+<span class="font-label-sm text-label-sm">Shifts</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">personal_injury</span>
+<span class="font-label-sm text-label-sm">Patients</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-sm text-label-sm">Logs</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</div>
+</nav>
+<script>
+        const fab = document.getElementById('requestFAB');
+        fab.addEventListener('click', () => {
+            fab.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span><span class="font-label-sm text-label-sm">Processing...</span>';
+            setTimeout(() => {
+                fab.innerHTML = '<span class="material-symbols-outlined">check</span><span class="font-label-sm text-label-sm">Draft Created</span>';
+                setTimeout(() => {
+                    fab.innerHTML = '<span class="material-symbols-outlined">add</span><span class="font-label-sm text-label-sm">Request Leave</span>';
+                }, 2000);
+            }, 800);
+        });
+
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > lastScroll && currentScroll > 100) {
+                fab.classList.add('translate-y-24', 'opacity-0');
+            } else {
+                fab.classList.remove('translate-y-24', 'opacity-0');
+            }
+            lastScroll = currentScroll;
+        });
+    </script>
+</body></html>

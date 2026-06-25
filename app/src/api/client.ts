@@ -1,0 +1,100 @@
+import type {
+  AdminDashboardData,
+  Appointment,
+  AuthResponse,
+  ClinicianDashboardData,
+  Facility,
+  LeaveRequest,
+  Medication,
+  Shift,
+  StaffMember,
+  User,
+} from './types'
+
+const TOKEN_KEY = 'care-auth-token'
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY)
+}
+
+export function setToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY)
+}
+
+export class ApiError extends Error {
+  status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken()
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string>),
+  }
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const response = await fetch(`/api${path}`, { ...options, headers })
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as { error?: string }
+    throw new ApiError(body.error ?? response.statusText, response.status)
+  }
+
+  return response.json() as Promise<T>
+}
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    api<AuthResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  me: () => api<{ user: User }>('/auth/me'),
+  logout: () => api<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
+}
+
+export const dataApi = {
+  adminDashboard: () => api<AdminDashboardData>('/dashboard/admin'),
+  clinicianDashboard: () => api<ClinicianDashboardData>('/dashboard/clinician'),
+  facilities: () => api<{ facilities: Facility[] }>('/facilities'),
+  facility: (id: string) => api<{ facility: Facility }>(`/facilities/${id}`),
+  shifts: () => api<{ shifts: Shift[] }>('/shifts'),
+  bookShift: (id: string) => api<{ shift: Shift }>(`/shifts/${id}/book`, { method: 'POST' }),
+  cancelShift: (id: string) => api<{ shift: Shift }>(`/shifts/${id}/cancel`, { method: 'POST' }),
+  medications: (patientId: string) =>
+    api<{ medications: Medication[] }>(`/patients/${patientId}/medications`),
+  administerMedication: (id: string) =>
+    api<{ medication: Medication }>(`/medications/${id}/administer`, { method: 'POST' }),
+  activityLogs: () => api<{ logs: import('./types').ActivityLog[] }>('/activity-logs'),
+  staff: () => api<{ staff: StaffMember[] }>('/staff'),
+  appointments: () => api<{ appointments: Appointment[] }>('/appointments'),
+  leaveRequests: () => api<{ requests: LeaveRequest[] }>('/leave-requests'),
+  createLeaveRequest: (dates: string, type: string) =>
+    api<{ request: LeaveRequest }>('/leave-requests', {
+      method: 'POST',
+      body: JSON.stringify({ dates, type }),
+    }),
+}
+
+export function homePathForRole(role: User['role']) {
+  switch (role) {
+    case 'admin':
+      return '/admin'
+    case 'clinician':
+      return '/clinician'
+    case 'patient':
+      return '/patient'
+  }
+}

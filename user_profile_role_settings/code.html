@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CareFlow | User Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Hanken+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #0a0a0a;
+            color: #e2e2e2;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass-card {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: repeat(1, 1fr);
+                gap: 16px;
+            }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed-dim": "#ffb4a9",
+                      "secondary": "#4ae183",
+                      "surface-tint": "#b0c6ff",
+                      "outline-variant": "#434653",
+                      "primary-container": "#0f52ba",
+                      "inverse-surface": "#e2e2e2",
+                      "tertiary-fixed": "#ffdad5",
+                      "outline": "#8d909e",
+                      "error": "#ffb4ab",
+                      "surface-bright": "#37393a",
+                      "surface-container-highest": "#333535",
+                      "on-secondary-fixed-variant": "#005228",
+                      "on-tertiary-fixed": "#410000",
+                      "on-background": "#e2e2e2",
+                      "on-primary-fixed": "#001945",
+                      "on-surface": "#e2e2e2",
+                      "on-primary": "#002c6f",
+                      "primary": "#b0c6ff",
+                      "surface-container-lowest": "#0c0f0f",
+                      "primary-fixed": "#d9e2ff",
+                      "surface-container-high": "#282a2b",
+                      "secondary-container": "#06bb63",
+                      "on-primary-fixed-variant": "#00419c",
+                      "on-primary-container": "#bcceff",
+                      "on-secondary-fixed": "#00210c",
+                      "inverse-on-surface": "#2f3131",
+                      "surface-container": "#1e2020",
+                      "tertiary": "#ffb4a9",
+                      "secondary-fixed": "#6bfe9c",
+                      "on-tertiary-container": "#ffbeb5",
+                      "background": "#121414",
+                      "on-tertiary-fixed-variant": "#910807",
+                      "on-secondary-container": "#00431f",
+                      "error-container": "#93000a",
+                      "on-surface-variant": "#c3c6d5",
+                      "on-error": "#690005",
+                      "on-error-container": "#ffdad6",
+                      "primary-fixed-dim": "#b0c6ff",
+                      "surface": "#121414",
+                      "secondary-fixed-dim": "#4ae183",
+                      "on-tertiary": "#690001",
+                      "surface-dim": "#121414",
+                      "tertiary-container": "#aa2017",
+                      "surface-container-low": "#1a1c1c",
+                      "on-secondary": "#003919",
+                      "surface-variant": "#333535",
+                      "inverse-primary": "#1d59c1"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xl": "64px",
+                      "margin-desktop": "32px",
+                      "gutter": "24px",
+                      "xs": "8px",
+                      "lg": "40px",
+                      "md": "24px",
+                      "margin-mobile": "16px",
+                      "base": "4px",
+                      "sm": "16px"
+              },
+              "fontFamily": {
+                      "headline-md": ["Hanken Grotesk"],
+                      "data-mono": ["JetBrains Mono"],
+                      "body-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "label-sm": ["JetBrains Mono"],
+                      "headline-lg-mobile": ["Hanken Grotesk"],
+                      "headline-lg": ["Hanken Grotesk"],
+                      "display-lg": ["Hanken Grotesk"]
+              },
+              "fontSize": {
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                      "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex items-center justify-between px-md h-16 w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-xs">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">CareFlow</span>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-primary">location_on</span>
+</button>
+<div class="w-10 h-10 rounded-full border border-primary/20 bg-primary-container overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of a female clinician in her 40s with a kind expression, wearing a navy blue medical scrub. The lighting is soft and high-key, emphasizing a clean, clinical aesthetic with a blurred hospital background. The high-contrast dark theme is maintained through the deep tones of her attire." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNDiQ2WTrBb8nTbOYAhpVh7uPGUYDT9UwcqmX_6fOqiRGSixl7of3seLoNSGU6D_zpo4Ctstlf7fDmAbjTxOGXIt9dHNHVdrjYUVJa-gZS9f9TNUT14nmhf2jv6l6fbOKnwjtk9PTR9B3rsNVHAfyF9tWxMHuvpJDgOKoeHqrGTZjHwngFJ3aETjwiunkSLdz5yYRLe8D5yzq48t3CG6pd9y802QznrgDbbVti-acyvIns_A_7FYvneV7h6-s4w63YAHO2Ad97fRQ"/>
+</div>
+</div>
+</div>
+</header>
+<main class="pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-7xl mx-auto">
+<!-- Profile Hero Section -->
+<div class="mb-lg bento-grid">
+<div class="col-span-12 md:col-span-8 glass-card p-md rounded-xl flex flex-col md:flex-row items-center md:items-start gap-md">
+<div class="relative">
+<div class="w-32 h-32 rounded-full border-2 border-primary overflow-hidden shadow-lg">
+<img class="w-full h-full object-cover" data-alt="A professional studio portrait of Dr. Sarah Jenkins, a female clinician in her 40s. She is smiling gently at the camera, wearing professional clinical attire. The photography is high-resolution, with dramatic Rembrandt lighting that creates depth and maintains the authoritative yet calm clinical precision of the medical brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6i_YQPOScArlt0KGgeV29BXeeCndsJCWyEKHFDeLaIKw0rqfWUPKbZVMiU4qChAWFmU84fXiHF6XKkgHfwO8hBzgGs_0e5IQQTLAfxikwqh_UX4p-YbCo-Raw9QdF4OEmAirthvuhNHMr5U0EqyldxAm9ckngdjXremnboxjQWtA9TEgF64xRZJ6m8sZbuTcJbvmZQfrPRkBEEyOPsHH-ah_Z_meDnsjXNcY4XHHKrZcQr_pMw6WIi2_H0b2Pc_8psOREr0zD1sQ"/>
+</div>
+<button class="absolute bottom-1 right-1 bg-primary text-on-primary w-8 h-8 rounded-full flex items-center justify-center border-2 border-surface">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+<div class="flex-grow text-center md:text-left">
+<h1 class="font-headline-lg text-headline-lg text-primary-fixed mb-base">Dr. Sarah Jenkins</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-base">Senior Cardiologist • Clinical Lead</p>
+<div class="flex flex-wrap justify-center md:justify-start gap-xs mt-sm">
+<div class="px-sm py-1 rounded-full bg-primary-container/20 border border-primary-container/30 text-on-primary-container text-label-sm font-label-sm">
+                            ID: CF-892301
+                        </div>
+<div class="px-sm py-1 rounded-full bg-secondary-container/20 border border-secondary-container/30 text-on-secondary-container text-label-sm font-label-sm">
+                            sarah.jenkins@careflow.hosp
+                        </div>
+</div>
+</div>
+</div>
+<!-- Role Toggle / Portal Switch -->
+<div class="col-span-12 md:col-span-4 glass-card p-md rounded-xl flex flex-col justify-between">
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-sm">Access Portal</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md">Quickly switch between specialized views.</p>
+</div>
+<div class="bg-surface-container-low rounded-full p-1 flex relative">
+<button class="flex-1 py-2 rounded-full font-label-sm text-label-sm transition-all duration-300 z-10 text-on-primary-container bg-primary-container" id="clinician-btn">
+                        Clinician
+                    </button>
+<button class="flex-1 py-2 rounded-full font-label-sm text-label-sm transition-all duration-300 z-10 text-on-surface-variant" id="admin-btn">
+                        Admin
+                    </button>
+</div>
+<p class="mt-md text-[11px] font-label-sm text-on-surface-variant opacity-60">Admin access restricted to verified terminal locations only.</p>
+</div>
+</div>
+<!-- Settings Sections -->
+<div class="bento-grid">
+<!-- Personal Info -->
+<section class="col-span-12 md:col-span-6 glass-card rounded-xl overflow-hidden">
+<div class="px-md py-sm border-b border-white/5 bg-white/5">
+<h2 class="font-headline-md text-headline-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary">person</span>
+                        Personal Information
+                    </h2>
+</div>
+<div class="p-md space-y-md">
+<div class="grid grid-cols-2 gap-md">
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface-variant mb-base">FIRST NAME</label>
+<p class="font-body-lg text-body-lg border-b border-outline-variant/30 pb-base">Sarah</p>
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface-variant mb-base">LAST NAME</label>
+<p class="font-body-lg text-body-lg border-b border-outline-variant/30 pb-base">Jenkins</p>
+</div>
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface-variant mb-base">DEPARTMENT</label>
+<p class="font-body-lg text-body-lg border-b border-outline-variant/30 pb-base">Advanced Cardiac Care Unit</p>
+</div>
+<div class="flex justify-end">
+<button class="text-primary font-label-sm text-label-sm hover:underline">Update details</button>
+</div>
+</div>
+</section>
+<!-- Security Settings -->
+<section class="col-span-12 md:col-span-6 glass-card rounded-xl overflow-hidden">
+<div class="px-md py-sm border-b border-white/5 bg-white/5">
+<h2 class="font-headline-md text-headline-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary">shield</span>
+                        Security Settings
+                    </h2>
+</div>
+<div class="p-md space-y-md">
+<div class="flex items-center justify-between p-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer group">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Biometric Authentication</p>
+<p class="text-label-sm font-label-sm text-secondary">Activated</p>
+</div>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">chevron_right</span>
+</div>
+<div class="flex items-center justify-between p-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer group">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Password</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Last changed 24 days ago</p>
+</div>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">chevron_right</span>
+</div>
+<div class="flex items-center justify-between p-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer group">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Two-Factor Recovery</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Manage devices</p>
+</div>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Notifications -->
+<section class="col-span-12 glass-card rounded-xl overflow-hidden">
+<div class="px-md py-sm border-b border-white/5 bg-white/5">
+<h2 class="font-headline-md text-headline-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary">notifications</span>
+                        Notification Preferences
+                    </h2>
+</div>
+<div class="p-md bento-grid !gap-md">
+<div class="col-span-12 md:col-span-4 flex items-center justify-between p-sm rounded-lg border border-outline-variant/20">
+<div>
+<p class="font-body-md text-body-md">Critical Alerts</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Patient emergencies & coding</p>
+</div>
+<div class="w-12 h-6 bg-secondary rounded-full relative flex items-center px-1">
+<div class="w-4 h-4 bg-white rounded-full ml-auto shadow-sm"></div>
+</div>
+</div>
+<div class="col-span-12 md:col-span-4 flex items-center justify-between p-sm rounded-lg border border-outline-variant/20">
+<div>
+<p class="font-body-md text-body-md">Lab Results</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Pending & final reports</p>
+</div>
+<div class="w-12 h-6 bg-surface-container-highest rounded-full relative flex items-center px-1">
+<div class="w-4 h-4 bg-on-surface-variant rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="col-span-12 md:col-span-4 flex items-center justify-between p-sm rounded-lg border border-outline-variant/20">
+<div>
+<p class="font-body-md text-body-md">Shift Schedule</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Changes & upcoming rotas</p>
+</div>
+<div class="w-12 h-6 bg-secondary rounded-full relative flex items-center px-1">
+<div class="w-4 h-4 bg-white rounded-full ml-auto shadow-sm"></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Log Out Action -->
+<div class="mt-lg flex justify-center">
+<button class="flex items-center gap-xs bg-error-container text-on-error-container px-xl py-md rounded-full font-headline-md text-headline-md hover:bg-opacity-80 transition-all active:scale-95 shadow-lg border border-error/20">
+<span class="material-symbols-outlined">logout</span>
+                Sign Out
+            </button>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-sm py-base bg-surface dark:bg-inverse-surface pb-safe border-t border-outline-variant dark:border-outline shadow-lg z-50">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container-high active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-[10px]">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container-high active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-sm text-[10px]">Shifts</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container-high active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">personal_injury</span>
+<span class="font-label-sm text-[10px]">Patients</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container-high active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-sm text-[10px]">Logs</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-on-primary-fixed-variant text-on-primary-container dark:text-primary-fixed rounded-full px-4 py-1 active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+<span class="font-label-sm text-[10px]">Profile</span>
+</a>
+</nav>
+<script>
+        const clinicianBtn = document.getElementById('clinician-btn');
+        const adminBtn = document.getElementById('admin-btn');
+
+        clinicianBtn.addEventListener('click', () => {
+            clinicianBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+            clinicianBtn.classList.remove('text-on-surface-variant');
+            adminBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+            adminBtn.classList.add('text-on-surface-variant');
+        });
+
+        adminBtn.addEventListener('click', () => {
+            adminBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+            adminBtn.classList.remove('text-on-surface-variant');
+            clinicianBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+            clinicianBtn.classList.add('text-on-surface-variant');
+            
+            // Subtle transition effect
+            document.body.style.opacity = '0.7';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+                alert('Switching to Administrative Dashboard... Authorization required.');
+            }, 300);
+        });
+    </script>
+</body></html>

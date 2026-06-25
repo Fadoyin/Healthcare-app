@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CareFlow - Medication Administration Record</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#bfd0ea",
+                        "inverse-surface": "#2d3133",
+                        "on-primary-fixed": "#001945",
+                        "on-tertiary-fixed-variant": "#38485d",
+                        "outline": "#737784",
+                        "surface-container": "#eceef0",
+                        "on-secondary-fixed": "#002022",
+                        "primary-fixed": "#d9e2ff",
+                        "on-tertiary-fixed": "#0b1c30",
+                        "surface": "#f7f9fb",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#bcceff",
+                        "surface-container-highest": "#e0e3e5",
+                        "inverse-on-surface": "#eff1f3",
+                        "on-secondary-fixed-variant": "#004f54",
+                        "tertiary-container": "#49596f",
+                        "surface-bright": "#f7f9fb",
+                        "surface-dim": "#d8dadc",
+                        "background": "#f7f9fb",
+                        "tertiary": "#324257",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed-dim": "#b7c8e1",
+                        "secondary": "#006970",
+                        "primary": "#003c90",
+                        "surface-container-low": "#f2f4f6",
+                        "error": "#ba1a1a",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed-dim": "#b0c6ff",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#1d59c1",
+                        "outline-variant": "#c3c6d5",
+                        "on-background": "#191c1e",
+                        "surface-variant": "#e0e3e5",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#00419c",
+                        "tertiary-fixed": "#d3e4fe",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#70d6df",
+                        "surface-container-high": "#e6e8ea",
+                        "inverse-primary": "#b0c6ff",
+                        "on-surface": "#191c1e",
+                        "on-surface-variant": "#434653",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#006f77",
+                        "secondary-container": "#8df2fc",
+                        "primary-container": "#0f52ba",
+                        "secondary-fixed": "#8df2fc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "xl": "32px",
+                        "xs": "4px",
+                        "md": "16px",
+                        "gutter": "20px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "500"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #f7f9fb;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+        .clinical-card {
+            background: #ffffff;
+            border: 1px solid #E2E8F0;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+        }
+        .scan-overlay {
+            background: rgba(0, 60, 144, 0.05);
+            border: 2px dashed #003c90;
+        }
+        .blur-backdrop {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface">
+<!-- Top Navigation Anchor -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant">
+<div class="flex items-center justify-between px-md h-16 w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional close-up portrait of a female clinician in modern navy blue medical scrubs, standing in a brightly lit, high-tech hospital corridor with soft bokeh lighting in the background. The aesthetic is clean, medical, and authoritative, using a cool-toned color palette of whites and blues to convey trust and expertise." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6LQkYM01wvgLpJ1kg6EQNLW6rQo9qPO-Y0zdDz2V4bXwh-mlHDV-RQGdQYxeZJWWXkEa87_inlVO3ahLZffbXjRkPmvq4Ld0lbyrxCoFVYSGhWsAuMav_i6wRj1aTpnqEU6wAz59l3LGGB-spJO8TKvwvaB07gwAmsDdCieuEqZKPPwOsLr2eDbm_cWjssIlC6qkS2ZYrlfuo0pg-1XPM2j3673RFw_juwBkk270kwVNqs_y5q1bVUuhxrdBZ8kMeNMyfrT1d6DY"/>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">CareFlow</h1>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-base text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-full">
+<span class="material-symbols-outlined">location_on</span>
+</button>
+</div>
+</div>
+</header>
+<main class="pt-24 pb-32 px-md max-w-container-max mx-auto">
+<!-- Patient Focus Header -->
+<section class="mb-lg">
+<div class="clinical-card p-lg flex flex-col md:flex-row md:items-center justify-between gap-md">
+<div class="flex items-start gap-md">
+<div class="bg-primary-container text-white p-md rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-[32px]">personal_injury</span>
+</div>
+<div>
+<div class="flex items-center gap-sm">
+<h2 class="font-headline-md text-headline-md text-on-surface">John Doe</h2>
+<span class="bg-surface-container-highest text-on-surface-variant px-sm py-base rounded text-label-md font-label-md uppercase tracking-wider">RM 402</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">DOB: 12/04/1978 • Male • ID: #CF-98231</p>
+</div>
+</div>
+<div class="flex flex-wrap gap-sm">
+<div class="bg-error-container text-on-error-container px-md py-sm rounded-lg flex items-center gap-sm border-l-4 border-error">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+<span class="font-label-md text-label-md">ALLERGY: PENICILLIN</span>
+</div>
+<div class="bg-tertiary-fixed text-on-tertiary-fixed px-md py-sm rounded-lg flex items-center gap-sm border-l-4 border-tertiary">
+<span class="material-symbols-outlined text-[20px]">priority_high</span>
+<span class="font-label-md text-label-md">FALL RISK: HIGH</span>
+</div>
+</div>
+</div>
+</section>
+<!-- MAR Actions Row -->
+<section class="mb-md flex flex-col sm:flex-row justify-between items-center gap-md">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">schedule</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">08:00 AM Medications</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">(3 items remaining)</span>
+</div>
+<button class="w-full sm:w-auto flex items-center justify-center gap-md bg-primary text-white px-xl py-md rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-md" onclick="simulateScan()">
+<span class="material-symbols-outlined">barcode_scanner</span>
+<span class="font-label-md text-label-md">SCAN PATIENT WRISTBAND</span>
+</button>
+</section>
+<!-- Medication Bento Grid -->
+<div class="bento-grid">
+<!-- Med 1: Large Priority Card -->
+<div class="col-span-12 md:col-span-8 clinical-card p-lg relative overflow-hidden group hover:border-primary transition-colors">
+<div class="absolute top-0 right-0 p-lg opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[80px]">pill</span>
+</div>
+<div class="flex justify-between items-start mb-md">
+<div>
+<span class="text-primary font-label-md text-label-md uppercase tracking-widest mb-xs block">Cardiovascular</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Lisinopril 10mg</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Route: Oral (Tablet)</p>
+</div>
+<div class="text-right">
+<span class="bg-secondary-container text-on-secondary-container px-sm py-base rounded-full font-label-sm text-label-sm">SCHEDULED: 08:00</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-md rounded-lg mb-md border border-outline-variant/30">
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface">Instructions:</strong> Administer with water. Verify patient's blood pressure prior to administration. Hold if Systolic BP &lt; 100.
+                    </p>
+</div>
+<div class="flex flex-wrap gap-md justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">info</span>
+<span class="font-label-md text-label-md text-secondary">Last given: 12h ago by RN Sarah M.</span>
+</div>
+<button class="bg-primary text-white px-xl py-md rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors flex items-center gap-sm shadow-sm">
+<span class="material-symbols-outlined">check_circle</span>
+                        RECORD ADMINISTRATION
+                    </button>
+</div>
+</div>
+<!-- Med 2: Side Bento Card -->
+<div class="col-span-12 md:col-span-4 clinical-card p-lg flex flex-col justify-between border-l-4 border-l-secondary">
+<div>
+<div class="flex justify-between items-center mb-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Furosemide</h3>
+<span class="material-symbols-outlined text-secondary">water_drop</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Dosage: 20mg</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Route: IV Push</p>
+<div class="mt-md py-sm border-t border-outline-variant">
+<span class="font-label-md text-label-md text-error flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">timer</span>
+                            DUE NOW
+                        </span>
+</div>
+</div>
+<button class="mt-xl w-full border border-primary text-primary px-lg py-md rounded-lg font-label-md text-label-md hover:bg-primary/5 transition-colors">
+                    RECORD ADMINISTRATION
+                </button>
+</div>
+<!-- Med 3: Compact Row -->
+<div class="col-span-12 clinical-card p-md flex flex-col md:flex-row items-center justify-between gap-md bg-surface-container-lowest">
+<div class="flex items-center gap-md w-full md:w-auto">
+<div class="w-12 h-12 bg-tertiary-fixed rounded-lg flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined">medication</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface leading-none">Atorvastatin 40mg</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs">Oral • Daily • 08:00</p>
+</div>
+</div>
+<div class="flex items-center gap-xl w-full md:w-auto justify-between md:justify-end">
+<div class="hidden sm:block text-right">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Status</p>
+<p class="font-label-md text-label-md text-on-surface">Awaiting Scan</p>
+</div>
+<div class="flex gap-sm">
+<button class="p-md text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors" title="Request Modification">
+<span class="material-symbols-outlined">edit</span>
+</button>
+<button class="bg-primary text-white px-xl py-md rounded-lg font-label-md text-label-md shadow-sm hover:opacity-90">
+                            RECORD
+                        </button>
+</div>
+</div>
+</div>
+<!-- Future/Upcoming Placeholder Card -->
+<div class="col-span-12 md:col-span-6 clinical-card p-lg bg-surface-container-low border-dashed border-2 flex flex-col items-center justify-center text-center opacity-70">
+<span class="material-symbols-outlined text-[48px] text-on-surface-variant mb-sm">pending_actions</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Upcoming: 12:00 PM</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Metformin 500mg, Vitamin D3</p>
+</div>
+<!-- Notes Section Bento -->
+<div class="col-span-12 md:col-span-6 clinical-card p-lg">
+<div class="flex items-center gap-sm mb-md">
+<span class="material-symbols-outlined text-primary">notes</span>
+<h3 class="font-headline-sm text-headline-sm">Clinical Observations</h3>
+</div>
+<textarea class="w-full bg-surface border border-outline-variant rounded-lg p-md font-body-md text-body-md focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none transition-all" placeholder="Add a note for this administration session..." rows="3"></textarea>
+<div class="flex justify-end mt-sm">
+<button class="text-primary font-label-md text-label-md hover:underline px-sm">Save Note</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-sm py-base bg-surface border-t border-outline-variant pb-safe shadow-lg z-50">
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-high transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-high transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+<span class="font-label-sm text-label-sm">Shifts</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="personal_injury">personal_injury</span>
+<span class="font-label-sm text-label-sm">Patients</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-high transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+<span class="font-label-sm text-label-sm">Logs</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-high transition-transform active:scale-95">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</button>
+</nav>
+<!-- Scanning Overlay Modal (Hidden by default) -->
+<div class="hidden fixed inset-0 z-[100] flex items-center justify-center p-md" id="scanModal">
+<div class="absolute inset-0 bg-on-background/60 blur-backdrop" onclick="closeScan()"></div>
+<div class="relative w-full max-w-md clinical-card p-xl shadow-2xl flex flex-col items-center text-center">
+<div class="w-full aspect-square scan-overlay rounded-xl relative flex items-center justify-center mb-xl">
+<!-- Simulated Scanner UI -->
+<div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary m-md rounded-tl"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary m-md rounded-tr"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary m-md rounded-bl"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary m-md rounded-br"></div>
+<div class="w-full h-1 bg-primary/40 absolute top-1/2 -translate-y-1/2 animate-bounce"></div>
+<span class="material-symbols-outlined text-[64px] text-primary/40">barcode_scanner</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-xs">Scanning Wristband...</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-xl">Position the patient's barcode within the frame to verify identity.</p>
+<button class="w-full py-md border border-outline-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-low transition-colors" onclick="closeScan()">
+                CANCEL SCAN
+            </button>
+</div>
+</div>
+<script>
+        function simulateScan() {
+            document.getElementById('scanModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeScan() {
+            document.getElementById('scanModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Active Navigation Logic
+        // This is a Patient Details / MAR page, mapping to "Patients" tab which is already styled as active in the HTML.
+    </script>
+</body></html>

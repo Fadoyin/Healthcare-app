@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CareFlow - Patient Appointment Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#ffb4a9",
+                    "on-secondary": "#003919",
+                    "primary-container": "#0f52ba",
+                    "on-tertiary": "#690001",
+                    "on-secondary-fixed": "#00210c",
+                    "outline": "#8d909e",
+                    "on-tertiary-fixed": "#410000",
+                    "primary-fixed": "#d9e2ff",
+                    "on-tertiary-container": "#ffbeb5",
+                    "on-surface": "#e2e2e2",
+                    "surface-variant": "#333535",
+                    "error-container": "#93000a",
+                    "on-primary-fixed": "#001945",
+                    "on-surface-variant": "#c3c6d5",
+                    "surface-tint": "#b0c6ff",
+                    "tertiary": "#ffb4a9",
+                    "surface-bright": "#37393a",
+                    "on-error-container": "#ffdad6",
+                    "surface-container-low": "#1a1c1c",
+                    "secondary-container": "#06bb63",
+                    "secondary-fixed": "#6bfe9c",
+                    "tertiary-container": "#aa2017",
+                    "on-error": "#690005",
+                    "surface-container-highest": "#333535",
+                    "inverse-surface": "#e2e2e2",
+                    "inverse-primary": "#1d59c1",
+                    "on-primary": "#002c6f",
+                    "surface-container": "#1e2020",
+                    "secondary": "#4ae183",
+                    "surface": "#121414",
+                    "on-secondary-container": "#00431f",
+                    "surface-container-high": "#282a2b",
+                    "on-secondary-fixed-variant": "#005228",
+                    "on-background": "#e2e2e2",
+                    "outline-variant": "#434653",
+                    "surface-dim": "#121414",
+                    "primary-fixed-dim": "#b0c6ff",
+                    "secondary-fixed-dim": "#4ae183",
+                    "primary": "#b0c6ff",
+                    "inverse-on-surface": "#2f3131",
+                    "surface-container-lowest": "#0c0f0f",
+                    "on-primary-fixed-variant": "#00419c",
+                    "on-tertiary-fixed-variant": "#910807",
+                    "tertiary-fixed": "#ffdad5",
+                    "on-primary-container": "#bcceff",
+                    "background": "#121414",
+                    "error": "#ffb4ab"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "xl": "64px",
+                    "margin-desktop": "32px",
+                    "xs": "8px",
+                    "lg": "40px",
+                    "margin-mobile": "16px",
+                    "md": "24px",
+                    "sm": "16px",
+                    "base": "4px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-sm": ["JetBrains Mono"],
+                    "display-lg": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "data-mono": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { min-height: max(884px, 100dvh); }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant">
+<div class="flex items-center justify-between px-md h-16 w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a friendly clinician" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpzRBgv3lrAcMHZUYJjA7oUS3C6nGc7iawzLY_GgtA-tAQlNqX96CaPOorn0AkiUlaqFORp3TZpecpaOShUSLhm4NrJtBYTGj1L5a0UUGQXK_bQaqm0_819eBFuwkxPmRq4NsC0wZTYuajYKDpHBQLO5gvj6XCX0a68GTW2UfEi6QPbDkgRCyRCMmrkY-wss8Tji8rlqkLCBMSisXaBOlxir8ADLipe3gvtEF77fY_K7M6_H5oSA9Yq40PHGtuKnQRBvivynO-2oM"/>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-primary">CareFlow</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-primary hover:bg-surface-container-low p-2 rounded-full transition-colors duration-200">location_on</button>
+</div>
+</div>
+</header>
+<main class="pt-20 px-md md:px-lg max-w-container-max mx-auto space-y-lg">
+<!-- Welcome Header -->
+<section class="mt-md">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">Welcome back, Sarah</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">Manage your health and schedule with precision.</p>
+</section>
+<!-- Search Bar -->
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm" placeholder="Search for doctors, clinics, or specialists..." type="text"/>
+</div>
+<!-- Upcoming Appointments -->
+<section>
+<div class="flex items-center justify-between mb-md">
+<h2 class="font-headline-md text-headline-md text-on-surface">Upcoming Appointments</h2>
+<button class="font-label-md text-label-md text-primary hover:underline">View All</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<!-- Appointment Card 1 -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-lg flex flex-col gap-md hover:border-primary/50 transition-colors">
+<div class="flex justify-between items-start">
+<div class="flex gap-md">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Portrait of Dr. Julian Thorne" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8C91TVpvvsyE4D8tB-I1HO0T5QBms-1uAu3AMa1tPBFfnxiN7ptuP01zxW2rjCRUGlAGJuWYCPFcmoK0iVlYKoetbRvSrPR2miLbbq_qFHxykvvY6PMqRhW7Bq2SVhX1K9HjEX8ka-N34jJsfZ_O40rzquxUnLUi0Prvwdc9iWSjh97bc33XoiQADT5V1SW2E7YvmfjpwB7VXw4WBkIhZOFabbfFBdk1jT-FwVbF70xVgJD_pQUJP11nKvbvAIIc-RW5xAPFQex0"/>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg font-semibold text-on-surface">Dr. Julian Thorne</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Cardiology Department</p>
+</div>
+</div>
+<span class="bg-primary-container/20 text-primary-fixed px-3 py-1 rounded-full text-xs font-semibold">In-Person</span>
+</div>
+<div class="flex items-center gap-xl pt-base border-t border-outline-variant/30">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-outline text-md">calendar_today</span>
+<span class="font-body-md text-body-md text-on-surface">Oct 24, 2023</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-outline text-md">schedule</span>
+<span class="font-body-md text-body-md text-on-surface">10:30 AM</span>
+</div>
+</div>
+</div>
+<!-- Appointment Card 2 -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-lg flex flex-col gap-md hover:border-primary/50 transition-colors">
+<div class="flex justify-between items-start">
+<div class="flex gap-md">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Portrait of Dr. Elena Rodriguez" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBI4whqxh5NVq4mZkwcc1ZK87FGqyNfmM88dFnVLl_wVfv-JYwWk87nPmCfF4tfvXbXwVHl8vpkrSW167sEvhSwHPnNHKGpqH22mhjMfL6d2WwvZam_PsaOkdJDkqv0EswQnZImB6qZvh0zvoeGYqBBnZF5fCqczDrwEEpf0bYlpNxHcwajCqoCmeS_4LYw-Q5p2238X71fhr9xWMpiSfYK9BGJxk_MHYjeiDr97oWq8UGV745nf2nD5LsrBsQ2fPD0Id0hGnvGLXU"/>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg font-semibold text-on-surface">Dr. Elena Rodriguez</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Primary Care</p>
+</div>
+</div>
+<span class="bg-secondary-container/20 text-secondary px-3 py-1 rounded-full text-xs font-semibold">Telehealth</span>
+</div>
+<div class="flex items-center gap-xl pt-base border-t border-outline-variant/30">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-outline text-md">calendar_today</span>
+<span class="font-body-md text-body-md text-on-surface">Oct 28, 2023</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-outline text-md">schedule</span>
+<span class="font-body-md text-body-md text-on-surface">02:15 PM</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Book New Appointment -->
+<section>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-md">Book New Appointment</h2>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+<button class="flex flex-col items-center justify-center p-lg bg-surface-container-high border border-outline-variant rounded-xl hover:bg-primary-container/10 hover:border-primary transition-all group">
+<div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center shadow-sm mb-md group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">medical_services</span>
+</div>
+<span class="font-label-md text-on-surface">Primary Care</span>
+</button>
+<button class="flex flex-col items-center justify-center p-lg bg-surface-container-high border border-outline-variant rounded-xl hover:bg-primary-container/10 hover:border-primary transition-all group">
+<div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center shadow-sm mb-md group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">psychiatry</span>
+</div>
+<span class="font-label-md text-on-surface">Specialist</span>
+</button>
+<button class="flex flex-col items-center justify-center p-lg bg-surface-container-high border border-outline-variant rounded-xl hover:bg-primary-container/10 hover:border-primary transition-all group">
+<div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center shadow-sm mb-md group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">videocam</span>
+</div>
+<span class="font-label-md text-on-surface">Telehealth</span>
+</button>
+<button class="flex flex-col items-center justify-center p-lg bg-surface-container-high border border-outline-variant rounded-xl hover:bg-primary-container/10 hover:border-primary transition-all group">
+<div class="w-14 h-14 bg-surface-container-highest rounded-full flex items-center justify-center shadow-sm mb-md group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">biotech</span>
+</div>
+<span class="font-label-md text-on-surface">Lab Tests</span>
+</button>
+</div>
+</section>
+<!-- Recent Providers -->
+<section class="pb-8">
+<div class="flex items-center justify-between mb-md">
+<h2 class="font-headline-md text-headline-md text-on-surface">Recent Providers</h2>
+</div>
+<div class="flex gap-md overflow-x-auto hide-scrollbar snap-x pb-base">
+<!-- Provider 1 -->
+<div class="flex-shrink-0 w-48 snap-start bg-surface-container border border-outline-variant rounded-xl p-md flex flex-col items-center text-center hover:shadow-md transition-shadow">
+<div class="w-20 h-20 rounded-full overflow-hidden mb-sm border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="Portrait of Dr. Sarah Jenkins" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbT57RdVgkrSDgWonVEr_FDO9fbqA-2a-ktKF9e5y_si6P_JkQQe5DRNruafbs0knrl-vkhzvSRqHabRmHqFnTY7_97hfPB4pM9yOlv3fBhTNBwDFf6pvJ8U330p11ns2ZDwPlZ-zE7FWf0-coiiyCueQfHTgTRttRy7Du6xKqWv2WVSjKne1F6ilnQXpexI0LJm1lt8QuzIxEGuZLdhuT9e-BeDIE0UjGHjNjv52CnGk81qHxfxfL81QgSyRwP9mxA2pBVtlM428"/>
+</div>
+<h4 class="font-body-md text-body-md font-semibold text-on-surface">Dr. Sarah Jenkins</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-md">Pediatrics</p>
+<button class="w-full py-2 bg-primary-container text-on-primary-container rounded-lg font-label-md text-label-md hover:brightness-110 transition-all">Book Again</button>
+</div>
+<!-- Provider 2 -->
+<div class="flex-shrink-0 w-48 snap-start bg-surface-container border border-outline-variant rounded-xl p-md flex flex-col items-center text-center hover:shadow-md transition-shadow">
+<div class="w-20 h-20 rounded-full overflow-hidden mb-sm border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="Portrait of Dr. Marcus Chen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALvcI57wK7b4_XPcl0lbux3jtLVCxTftMHxdfcjfaQhOVAqHDW8UiDRR-gQ1TU3xeDfhgtNNOcimUvtc22iMx2_ckFeBx78UoQZUgFqKSFkqShTV_qrGCiJyHI_ufDt5yKQwDRxksYU1N03G0Jqc3dFl0EzSRvZbcSlqRyMlfAjEtY5lhFNR2KhB88pUrP481AfP7R5jT5fzlHPjCsJhlh7DYWUIPsqDUlZidStZ0DB61IPGoN6V_SdxwEPScMhaga5Xcp3Su0olA"/>
+</div>
+<h4 class="font-body-md text-body-md font-semibold text-on-surface">Dr. Marcus Chen</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-md">Neurology</p>
+<button class="w-full py-2 bg-primary-container text-on-primary-container rounded-lg font-label-md text-label-md hover:brightness-110 transition-all">Book Again</button>
+</div>
+<!-- Provider 3 -->
+<div class="flex-shrink-0 w-48 snap-start bg-surface-container border border-outline-variant rounded-xl p-md flex flex-col items-center text-center hover:shadow-md transition-shadow">
+<div class="w-20 h-20 rounded-full overflow-hidden mb-sm border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="Portrait of Dr. Anita Desai" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsXGH4nDF7sXnYnTFjnQFVJB5H9-yd834v0PS9iZWl13kG7YKvz4unls6szGrd8H7DVlp9ckxygvKUE0rOU_sn1asDPTahE_6kknsOfXtgRHHLuiIff9QTxfYbLur0h3ePaq4fEPhlIQRdwBB4E-P3d4bV4qjhLPf4hM2b1i5onpY1Y5_ZPD6EsOzSLBwY3jvHE-QMOu61D69BK5-UrisTqrnqY47xRnBBwk9KF68QOQYovljwVKcBc2QqLlRDIPyiyahWkth6LQk"/>
+</div>
+<h4 class="font-body-md text-body-md font-semibold text-on-surface">Dr. Anita Desai</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-md">Endocrinology</p>
+<button class="w-full py-2 bg-primary-container text-on-primary-container rounded-lg font-label-md text-label-md hover:brightness-110 transition-all">Book Again</button>
+</div>
+<!-- Provider 4 -->
+<div class="flex-shrink-0 w-48 snap-start bg-surface-container border border-outline-variant rounded-xl p-md flex flex-col items-center text-center hover:shadow-md transition-shadow">
+<div class="w-20 h-20 rounded-full overflow-hidden mb-sm border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="Portrait of Dr. Robert Wilson" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcqtn21SYLx19vonxK88zwu9lsLy2_gD3DKx4PRiaou1WI2XNZll5uf5SskbFqMY8KG1FBIhEPtIMxZFp1bojOShYL0xaf_t94H3CWyI40GWccP827ZQuw-VUn_u5HEspL4e8cC6ptWboLFmUqC0tJ3MX1k8cm9Sf8yVZDAyUt_NHPXPPrHrxumOXtUAsMO5KPRDn7zxD0kt1vc0zsSvCYRC6P7YZrZ3MnsI_rGoZq8Cw1T4ajxRAM8rJecnt2o5oG1sU2Jzgg-js"/>
+</div>
+<h4 class="font-body-md text-body-md font-semibold text-on-surface">Dr. Robert Wilson</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-md">Dermatology</p>
+<button class="w-full py-2 bg-primary-container text-on-primary-container rounded-lg font-label-md text-label-md hover:brightness-110 transition-all">Book Again</button>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-sm py-base bg-surface pb-safe border-t border-outline-variant shadow-lg z-50 rounded-t-xl h-20">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-95 transition-transform duration-150 hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-95 transition-transform duration-150 hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-sm text-label-sm">Shifts</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-6 py-2 active:scale-95 transition-transform duration-150 shadow-md" href="#">
+<span class="material-symbols-outlined">personal_injury</span>
+<span class="font-label-sm text-label-sm">Patients</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-95 transition-transform duration-150 hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-sm text-label-sm">Logs</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-95 transition-transform duration-150 hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+<script>
+        // Simple interactivity for search bar and category buttons
+        document.querySelector('input').addEventListener('focus', () => {
+            console.log('Search focused');
+        });
+    </script>
+</body></html>
