@@ -1,0 +1,10 @@
+{
+  "name": "healthcare-app",
+  "private": true,
+  "scripts": {
+    "vercel-build": "npm run build --prefix app"
+  },
+  "devDependencies": {
+    "@vercel/node": "^5.3.21"
+  }
+}

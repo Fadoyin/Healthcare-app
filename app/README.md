@@ -78,3 +78,18 @@ Copy `.env.example` to `.env`:
 | `DATABASE_URL` | `file:./dev.db` | SQLite database path |
 | `PORT` | `3002` | API server port |
 | `JWT_SECRET` | dev secret | Change in production |
+
+## Deploy on Vercel
+
+The repo is configured for Vercel at the **repository root** (not only the `app/` folder).
+
+1. Import the GitHub repo in [Vercel](https://vercel.com)
+2. Leave **Root Directory** empty (or set to repo root)
+3. Vercel reads `vercel.json` which builds `app/` and serves `app/dist`
+4. Set environment variables in the Vercel dashboard:
+   - `JWT_SECRET` — a strong random string
+   - `DATABASE_URL` — optional; defaults to ephemeral SQLite in `/tmp` on serverless
+
+If you set **Root Directory** to `app` instead, use the `app/vercel.json` SPA rewrites and deploy the API separately (e.g. Railway), or move the `api/` folder into `app/api/`.
+
+After deploy, the SPA rewrite sends all non-API routes to `index.html`, and `/api/*` is handled by the serverless Express handler.

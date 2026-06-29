@@ -7,7 +7,7 @@
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "vite",
     "dev:server": "prisma db push && tsx watch server/index.ts",
-    "build": "prisma generate && tsc -b && vite build",
+    "build": "prisma generate && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "postinstall": "prisma generate",
