@@ -47,12 +47,16 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   const response = await fetch(`/api${path}`, { ...options, headers })
 
+  const contentType = response.headers.get('content-type') ?? ''
+  const body = contentType.includes('application/json')
+    ? ((await response.json().catch(() => ({}))) as { error?: string })
+    : { error: response.status === 404 ? 'API not available' : `Server error (${response.status})` }
+
   if (!response.ok) {
-    const body = (await response.json().catch(() => ({}))) as { error?: string }
     throw new ApiError(body.error ?? response.statusText, response.status)
   }
 
-  return response.json() as Promise<T>
+  return body as T
 }
 
 export const authApi = {

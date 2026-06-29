@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm install --prefix app && npm install",
-  "buildCommand": "npm run build --prefix app",
+  "buildCommand": "npm run build:vercel --prefix app",
   "outputDirectory": "app/dist",
   "framework": null,
   "functions": {
     "api/index.ts": {
-      "includeFiles": "app/prisma/**"
+      "includeFiles": "app/prisma/**,app/node_modules/.prisma/**,app/node_modules/@prisma/client/**"
     }
   },
   "rewrites": [

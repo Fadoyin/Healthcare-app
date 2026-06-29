@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev:server": "prisma db push && tsx watch server/index.ts",
     "build": "prisma generate && vite build",
+    "build:vercel": "prisma generate && prisma db push && tsx prisma/seed.ts && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "postinstall": "prisma generate",
