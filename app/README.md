@@ -1,6 +1,6 @@
 # CareCommand Platform
 
-Integrated healthcare management platform built from the **Clinical Precision** Stitch design system, with **JWT authentication** and a **REST API backend**.
+Integrated healthcare management platform built from the **Clinical Precision** Stitch design system, with **JWT authentication** and a **REST API backend** backed by **SQLite** (via Prisma).
 
 ## Quick start
 
@@ -9,6 +9,8 @@ cd app
 npm install
 npm run dev
 ```
+
+On first run, the API applies the database schema and seeds demo data automatically.
 
 This starts both:
 - **Frontend** — Vite on http://localhost:5173
@@ -40,23 +42,39 @@ This starts both:
 - `GET /api/staff` — staff directory
 - `GET /api/leave-requests` — holiday management
 
+## Database
+
+The API uses **SQLite** through **Prisma ORM**. Data persists across server restarts in `app/prisma/dev.db`.
+
+| Command | Description |
+|---------|-------------|
+| `npm run db:push` | Apply schema to the database |
+| `npm run db:migrate` | Create and run migrations (dev) |
+| `npm run db:seed` | Seed demo data (skips if already seeded) |
+| `npm run db:reset` | Reset database and re-seed |
+
+To switch to PostgreSQL later, update `provider` and `DATABASE_URL` in `prisma/schema.prisma`.
+
 ## Scripts
 
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start API + frontend together |
 | `npm run dev:client` | Frontend only |
-| `npm run dev:server` | API only |
+| `npm run dev:server` | API only (runs `db:push` first) |
 | `npm run build` | Production frontend build |
 
 ## Stack
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, React Router
-- **Backend:** Express, JWT, bcryptjs, in-memory data store
+- **Backend:** Express, JWT, bcryptjs, Prisma, SQLite
 
 ## Environment
 
+Copy `.env.example` to `.env`:
+
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `DATABASE_URL` | `file:./dev.db` | SQLite database path |
 | `PORT` | `3002` | API server port |
 | `JWT_SECRET` | dev secret | Change in production |

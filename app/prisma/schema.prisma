@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  clinician
+  patient
+}
+
+enum FacilityStatus {
+  Active
+  Maintenance
+}
+
+enum IncidentTrend {
+  up
+  down
+}
+
+enum ShiftStatus {
+  confirmed
+  available
+}
+
+enum MedicationStatus {
+  due
+  administered
+  upcoming
+}
+
+enum ActivitySeverity {
+  normal
+  error
+}
+
+enum LeaveStatus {
+  Approved
+  Pending
+  Rejected
+}
+
+enum AppointmentType {
+  InPerson
+  Telehealth
+}
+
+model User {
+  id            String         @id
+  email         String         @unique
+  passwordHash  String
+  name          String
+  role          UserRole
+  avatar        String
+  title         String
+  leaveRequests LeaveRequest[]
+  bookedShifts  Shift[]        @relation("BookedShifts")
+}
+
+model Facility {
+  id            String         @id
+  name          String
+  location      String
+  status        FacilityStatus
+  occupancy     Int
+  openShifts    Int
+  incidentRate  Float
+  incidentTrend IncidentTrend
+}
+
+model Shift {
+  id         String      @id
+  department String
+  deptIcon   String
+  title      String
+  time       String
+  role       String
+  status     ShiftStatus
+  assignedBy String?
+  urgent     Boolean     @default(false)
+  bookedById String?
+  bookedBy   User?       @relation("BookedShifts", fields: [bookedById], references: [id])
+}
+
+model Patient {
+  id           String       @id
+  name         String
+  room         String
+  status       String
+  medsDue      Int
+  medications  Medication[]
+}
+
+model Medication {
+  id              String           @id
+  patientId       String
+  patient         Patient          @relation(fields: [patientId], references: [id])
+  name            String
+  dose            String
+  schedule        String
+  status          MedicationStatus
+  priority        Boolean          @default(false)
+  administeredAt  DateTime?
+  administeredBy  String?
+}
+
+model ActivityLog {
+  id        String           @id
+  type      String
+  user      String
+  action    String
+  timestamp String
+  severity  ActivitySeverity
+  createdAt DateTime         @default(now())
+}
+
+model LeaveRequest {
+  id     String      @id
+  userId String
+  user   User        @relation(fields: [userId], references: [id])
+  dates  String
+  type   String
+  status LeaveStatus
+}
+
+model Appointment {
+  id        String          @id
+  patientId String
+  doctor    String
+  department String
+  type      AppointmentType
+  date      String
+  time      String
+  avatar    String
+}
+
+model StaffMember {
+  id          String @id
+  name        String
+  role        String
+  dept        String
+  status      String
+  credentials String
+}

@@ -1,26 +1,34 @@
 import { Router } from 'express'
 import { requireAuth, requireRole } from '../middleware.js'
 import {
-  activityLogs,
-  addActivityLog,
-  appointments,
-  clinicianPatients,
-  facilities,
-  leaveRequests,
-  medications,
-  shifts,
-  staffMembers,
-} from '../data.js'
+  administerMedication,
+  bookShift,
+  cancelShift,
+  createLeaveRequest,
+  getActivityLogs,
+  getAppointments,
+  getAvailableShiftCount,
+  getClinicianPatients,
+  getDueMedicationCount,
+  getFacilities,
+  getFacilityById,
+  getLeaveRequests,
+  getMedicationsByPatient,
+  getShifts,
+  getStaffMembers,
+} from '../store.js'
 
 const router = Router()
 
 router.use(requireAuth)
 
-router.get('/dashboard/admin', requireRole('admin'), (_req, res) => {
+router.get('/dashboard/admin', requireRole('admin'), async (_req, res) => {
+  const [facilities, openShifts] = await Promise.all([getFacilities(), getAvailableShiftCount()])
+
   res.json({
     metrics: [
       { label: 'Staffing Level', value: '94.2%', change: '+2.4%', icon: 'groups', tone: 'primary' },
-      { label: 'Open Shifts', value: String(shifts.filter((s) => s.status === 'available').length), change: '-12 shifts', icon: 'event_busy', tone: 'error' },
+      { label: 'Open Shifts', value: String(openShifts), change: '-12 shifts', icon: 'event_busy', tone: 'error' },
       { label: 'Bed Occupancy', value: '88.7%', change: '+5.1%', icon: 'bed', tone: 'secondary' },
     ],
     urgentActions: [
@@ -32,23 +40,25 @@ router.get('/dashboard/admin', requireRole('admin'), (_req, res) => {
   })
 })
 
-router.get('/dashboard/clinician', requireRole('clinician', 'admin'), (_req, res) => {
+router.get('/dashboard/clinician', requireRole('clinician', 'admin'), async (_req, res) => {
+  const [patients, medsDue] = await Promise.all([getClinicianPatients(), getDueMedicationCount()])
+
   res.json({
-    patients: clinicianPatients,
+    patients,
     stats: [
       { label: 'Patients Assigned', value: '8', icon: 'personal_injury' },
-      { label: 'Meds Due', value: String(medications.filter((m) => m.status === 'due').length), icon: 'medication' },
+      { label: 'Meds Due', value: String(medsDue), icon: 'medication' },
       { label: 'Hours This Week', value: '36h', icon: 'schedule' },
     ],
   })
 })
 
-router.get('/facilities', requireRole('admin'), (_req, res) => {
-  res.json({ facilities })
+router.get('/facilities', requireRole('admin'), async (_req, res) => {
+  res.json({ facilities: await getFacilities() })
 })
 
-router.get('/facilities/:id', requireRole('admin'), (req, res) => {
-  const facility = facilities.find((f) => f.id === req.params.id)
+router.get('/facilities/:id', requireRole('admin'), async (req, res) => {
+  const facility = await getFacilityById(req.params.id)
   if (!facility) {
     res.status(404).json({ error: 'Facility not found' })
     return
@@ -56,137 +66,82 @@ router.get('/facilities/:id', requireRole('admin'), (req, res) => {
   res.json({ facility })
 })
 
-router.get('/shifts', requireRole('admin', 'clinician'), (_req, res) => {
-  res.json({ shifts })
+router.get('/shifts', requireRole('admin', 'clinician'), async (_req, res) => {
+  res.json({ shifts: await getShifts() })
 })
 
-router.post('/shifts/:id/book', requireRole('clinician', 'admin'), (req, res) => {
-  const shift = shifts.find((s) => s.id === req.params.id)
-  if (!shift) {
+router.post('/shifts/:id/book', requireRole('clinician', 'admin'), async (req, res) => {
+  const result = await bookShift(req.params.id, req.user!.id, req.user!.name)
+  if (result.error === 'not_found') {
     res.status(404).json({ error: 'Shift not found' })
     return
   }
-  if (shift.status !== 'available') {
+  if (result.error === 'not_available') {
     res.status(400).json({ error: 'Shift is not available' })
     return
   }
-
-  shift.status = 'confirmed'
-  shift.bookedBy = req.user!.id
-  shift.assignedBy = 'Self-booked'
-
-  addActivityLog({
-    type: 'Clinical',
-    user: req.user!.name,
-    action: `Booked ${shift.title} — ${shift.department}`,
-    severity: 'normal',
-  })
-
-  res.json({ shift })
+  res.json({ shift: result.shift })
 })
 
-router.post('/shifts/:id/cancel', requireRole('clinician', 'admin'), (req, res) => {
-  const shift = shifts.find((s) => s.id === req.params.id)
-  if (!shift) {
+router.post('/shifts/:id/cancel', requireRole('clinician', 'admin'), async (req, res) => {
+  const result = await cancelShift(req.params.id, req.user!.id, req.user!.role, req.user!.name)
+  if (result.error === 'not_found') {
     res.status(404).json({ error: 'Shift not found' })
     return
   }
-  if (shift.bookedBy !== req.user!.id && req.user!.role !== 'admin') {
+  if (result.error === 'forbidden') {
     res.status(403).json({ error: 'Cannot cancel this shift' })
     return
   }
-
-  shift.status = 'available'
-  delete shift.bookedBy
-  delete shift.assignedBy
-
-  addActivityLog({
-    type: 'Clinical',
-    user: req.user!.name,
-    action: `Cancelled ${shift.title} — ${shift.department}`,
-    severity: 'normal',
-  })
-
-  res.json({ shift })
+  res.json({ shift: result.shift })
 })
 
-router.get('/patients/:patientId/medications', requireRole('clinician', 'admin'), (req, res) => {
-  const meds = medications.filter((m) => m.patientId === req.params.patientId)
-  res.json({ medications: meds })
+router.get('/patients/:patientId/medications', requireRole('clinician', 'admin'), async (req, res) => {
+  const medications = await getMedicationsByPatient(req.params.patientId)
+  res.json({ medications })
 })
 
-router.post('/medications/:id/administer', requireRole('clinician', 'admin'), (req, res) => {
-  const med = medications.find((m) => m.id === req.params.id)
-  if (!med) {
+router.post('/medications/:id/administer', requireRole('clinician', 'admin'), async (req, res) => {
+  const result = await administerMedication(req.params.id, req.user!.name)
+  if (result.error === 'not_found') {
     res.status(404).json({ error: 'Medication not found' })
     return
   }
-  if (med.status !== 'due') {
+  if (result.error === 'not_due') {
     res.status(400).json({ error: 'Medication is not due for administration' })
     return
   }
-
-  med.status = 'administered'
-  med.administeredAt = new Date().toISOString()
-  med.administeredBy = req.user!.name
-
-  addActivityLog({
-    type: 'Clinical',
-    user: req.user!.name,
-    action: `Administered ${med.name} (${med.dose}) to patient ${med.patientId}`,
-    severity: 'normal',
-  })
-
-  res.json({ medication: med })
+  res.json({ medication: result.medication })
 })
 
-router.get('/activity-logs', requireRole('admin', 'clinician'), (_req, res) => {
-  res.json({ logs: activityLogs })
+router.get('/activity-logs', requireRole('admin', 'clinician'), async (_req, res) => {
+  res.json({ logs: await getActivityLogs() })
 })
 
-router.get('/staff', requireRole('admin'), (_req, res) => {
-  res.json({ staff: staffMembers })
+router.get('/staff', requireRole('admin'), async (_req, res) => {
+  res.json({ staff: await getStaffMembers() })
 })
 
-router.get('/appointments', requireRole('patient', 'admin', 'clinician'), (req, res) => {
-  const userAppointments =
-    req.user!.role === 'patient'
-      ? appointments.filter((a) => a.patientId === req.user!.id)
-      : appointments
-  res.json({ appointments: userAppointments })
+router.get('/appointments', requireRole('patient', 'admin', 'clinician'), async (req, res) => {
+  const appointments = await getAppointments(
+    req.user!.role === 'patient' ? req.user!.id : undefined,
+  )
+  res.json({ appointments })
 })
 
-router.get('/leave-requests', requireRole('clinician', 'admin'), (req, res) => {
-  const requests =
-    req.user!.role === 'admin'
-      ? leaveRequests
-      : leaveRequests.filter((r) => r.userId === req.user!.id)
+router.get('/leave-requests', requireRole('clinician', 'admin'), async (req, res) => {
+  const requests = await getLeaveRequests(req.user!.role === 'admin' ? undefined : req.user!.id)
   res.json({ requests })
 })
 
-router.post('/leave-requests', requireRole('clinician'), (req, res) => {
+router.post('/leave-requests', requireRole('clinician'), async (req, res) => {
   const { dates, type } = req.body as { dates?: string; type?: string }
   if (!dates || !type) {
     res.status(400).json({ error: 'Dates and leave type are required' })
     return
   }
 
-  const request = {
-    id: `l${Date.now()}`,
-    userId: req.user!.id,
-    dates,
-    type,
-    status: 'Pending' as const,
-  }
-  leaveRequests.unshift(request)
-
-  addActivityLog({
-    type: 'Clinical',
-    user: req.user!.name,
-    action: `Submitted leave request: ${type} (${dates})`,
-    severity: 'normal',
-  })
-
+  const request = await createLeaveRequest(req.user!.id, req.user!.name, dates, type)
   res.status(201).json({ request })
 })
 
