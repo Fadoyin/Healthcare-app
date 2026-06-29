@@ -3,12 +3,17 @@ import { AppShell } from '../../components/layout/AppShell'
 import { Icon } from '../../components/ui/Icon'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
 
 export function StaffDirectoryPage() {
   const { theme, toggleTheme } = useTheme()
-  const { data, loading, error, reload } = useAsyncData(() => dataApi.staff(), [])
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.staff(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
   const staffMembers = data?.staff ?? []
+  const stats = data?.stats
 
   return (
     <AppShell
@@ -36,10 +41,10 @@ export function StaffDirectoryPage() {
 
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
-          { label: 'Active Staff', value: '847', icon: 'groups' },
-          { label: 'On Call', value: '124', icon: 'call' },
-          { label: 'Pending Creds', value: '12', icon: 'pending_actions' },
-          { label: 'Staff Ratio', value: '1:4.2', icon: 'balance' },
+          { label: 'Active Staff', value: String(stats?.activeStaff ?? '—'), icon: 'groups' },
+          { label: 'On Call', value: String(stats?.onCall ?? '—'), icon: 'call' },
+          { label: 'Pending Creds', value: String(stats?.pendingCredentials ?? '—'), icon: 'pending_actions' },
+          { label: 'Staff Ratio', value: stats?.staffRatio ?? '—', icon: 'balance' },
         ].map((stat) => (
           <div key={stat.label} className="clinical-card p-4">
             <Icon name={stat.icon} className="text-primary" />
@@ -107,6 +112,13 @@ export function StaffDirectoryPage() {
 
 export function StaffingAnalyticsPage() {
   const { theme, toggleTheme } = useTheme()
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.analytics(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
+  const monthlyOccupancy = data?.monthlyOccupancy ?? []
+  const monthLabels = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 
   return (
     <AppShell
@@ -136,15 +148,16 @@ export function StaffingAnalyticsPage() {
         </div>
       </div>
 
+      <DataState loading={loading} error={error} onRetry={reload}>
       <div className="bento-grid">
         <div className="col-span-12 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 md:col-span-8">
           <h3 className="mb-6 text-headline-sm font-semibold">Staffing Load Analysis</h3>
           <div className="flex h-64 items-end justify-around gap-2 border-b border-outline-variant pb-4">
-            {[65, 78, 92, 88, 94, 87, 91, 85, 89, 93, 88, 90].map((value, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center gap-2">
-                <div className="w-full rounded-t bg-primary/80" style={{ height: `${value * 2}px` }} />
+            {(monthlyOccupancy.length > 0 ? monthlyOccupancy : [0]).map((value, index) => (
+              <div key={index} className="flex flex-1 flex-col items-center gap-2">
+                <div className="w-full rounded-t bg-primary/80" style={{ height: `${Math.max(value * 2, 8)}px` }} />
                 <span className="text-label-sm text-on-surface-variant">
-                  {['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'][i]}
+                  {monthLabels[index % monthLabels.length]}
                 </span>
               </div>
             ))}
@@ -152,9 +165,9 @@ export function StaffingAnalyticsPage() {
         </div>
         <div className="col-span-12 flex flex-col gap-4 md:col-span-4">
           {[
-            { label: 'Avg Occupancy', value: '88.4%' },
-            { label: 'Peak Load', value: '94.2%' },
-            { label: 'Open Shifts (30d)', value: '142' },
+            { label: 'Avg Occupancy', value: data?.avgOccupancy ?? '—' },
+            { label: 'Peak Load', value: data?.peakLoad ?? '—' },
+            { label: 'Total Shifts', value: data?.openShifts30d ?? '—' },
           ].map((stat) => (
             <div key={stat.label} className="clinical-card p-6">
               <p className="text-label-md text-on-surface-variant">{stat.label}</p>
@@ -163,6 +176,7 @@ export function StaffingAnalyticsPage() {
           ))}
         </div>
       </div>
+      </DataState>
     </AppShell>
   )
 }

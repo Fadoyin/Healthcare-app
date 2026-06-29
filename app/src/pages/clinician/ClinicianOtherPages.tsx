@@ -3,18 +3,24 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { dataApi } from '../../api/client'
 import { AppShell } from '../../components/layout/AppShell'
 import { Icon } from '../../components/ui/Icon'
-import { AVATAR_CLINICIAN } from '../../data/mockData'
+import { DEFAULT_PROVIDER_AVATAR } from '../../constants/assets'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
+import { formatActivityTimestamp } from '../../utils/date'
 
 export function ActivityLogPage() {
   const { theme, toggleTheme } = useTheme()
   const location = useLocation()
   const isAdmin = location.pathname.startsWith('/admin')
-  const { data, loading, error, reload } = useAsyncData(() => dataApi.activityLogs(), [])
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.activityLogs(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
   const activityLogs = data?.logs ?? []
+  const stats = data?.stats
 
   const navItems = isAdmin
     ? [
@@ -50,12 +56,12 @@ export function ActivityLogPage() {
         <div className="clinical-card p-6">
           <Icon name="verified_user" className="text-secondary" />
           <p className="mt-4 text-label-md text-on-surface-variant">System Integrity</p>
-          <p className="text-headline-md font-bold text-secondary">100%</p>
+          <p className="text-headline-md font-bold text-secondary">{stats?.integrity ?? 100}%</p>
         </div>
         <div className="clinical-card p-6">
           <Icon name="history_edu" className="text-primary" />
           <p className="mt-4 text-label-md text-on-surface-variant">Active Logs (24h)</p>
-          <p className="text-headline-md font-bold">1,284</p>
+          <p className="text-headline-md font-bold">{stats?.last24h ?? 0}</p>
         </div>
       </div>
 
@@ -98,7 +104,7 @@ export function ActivityLogPage() {
                 </td>
                 <td className="px-6 py-4">{log.user}</td>
                 <td className="px-6 py-4">{log.action}</td>
-                <td className="px-6 py-4 font-mono text-label-md">{log.timestamp}</td>
+                <td className="px-6 py-4 font-mono text-label-md">{formatActivityTimestamp(log.timestamp)}</td>
               </tr>
             ))}
           </tbody>
@@ -112,7 +118,11 @@ export function ActivityLogPage() {
 export function HolidayManagementPage() {
   const { theme, toggleTheme } = useTheme()
   const calendarDays = Array.from({ length: 30 }, (_, i) => i + 1)
-  const { data, loading, error, reload } = useAsyncData(() => dataApi.leaveRequests(), [])
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.leaveRequests(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
   const requests = data?.requests ?? []
 
   return (
@@ -232,7 +242,7 @@ export function UserProfilePage() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 h-24 w-24 overflow-hidden rounded-full border-4 border-primary-container">
-            <img src={user?.avatar ?? AVATAR_CLINICIAN} alt="" className="h-full w-full object-cover" />
+            <img src={user?.avatar ?? DEFAULT_PROVIDER_AVATAR} alt="" className="h-full w-full object-cover" />
           </div>
           <h2 className="text-headline-md font-bold">{user?.name ?? 'User'}</h2>
           <p className="text-body-md text-on-surface-variant">{user?.title ?? 'CareFlow'}</p>

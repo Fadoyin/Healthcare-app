@@ -3,18 +3,53 @@ import { Link } from 'react-router-dom'
 import { dataApi } from '../../api/client'
 import { AppShell } from '../../components/layout/AppShell'
 import { Icon } from '../../components/ui/Icon'
-import { providers } from '../../data/mockData'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
+import { formatTodayHeading } from '../../utils/date'
 
 export function PatientPortalPage() {
   const { theme, toggleTheme } = useTheme()
   const { user } = useAuth()
-  const { data, loading, error, reload } = useAsyncData(() => dataApi.appointments(), [])
+  const [bookingProvider, setBookingProvider] = useState<{
+    name: string
+    department: string
+    avatar: string
+  } | null>(null)
+  const [booking, setBooking] = useState(false)
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.appointments(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
+  const { data: providerData } = useAsyncData(
+    () => dataApi.providers(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
   const appointments = data?.appointments ?? []
+  const providers = providerData?.providers ?? []
   const firstName = user?.name.split(' ')[0] ?? 'there'
+
+  const handleBook = async (type: 'In-Person' | 'Telehealth') => {
+    if (!bookingProvider) return
+    setBooking(true)
+    try {
+      await dataApi.createAppointment({
+        doctor: bookingProvider.name,
+        department: bookingProvider.department,
+        type,
+        date: formatTodayHeading(),
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        avatar: bookingProvider.avatar,
+      })
+      setBookingProvider(null)
+      await reload()
+    } finally {
+      setBooking(false)
+    }
+  }
 
   return (
     <AppShell
@@ -50,7 +85,12 @@ export function PatientPortalPage() {
         </div>
         <DataState loading={loading} error={error} onRetry={reload}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {appointments.map((appt) => (
+          {appointments.length === 0 ? (
+            <p className="col-span-full text-body-md text-on-surface-variant">
+              No upcoming appointments. Book one with a provider below.
+            </p>
+          ) : (
+          appointments.map((appt) => (
             <div
               key={appt.id}
               className="clinical-card flex flex-col gap-4 p-6 transition-colors hover:border-primary/30"
@@ -94,7 +134,8 @@ export function PatientPortalPage() {
                 </Link>
               )}
             </div>
-          ))}
+          ))
+          )}
         </div>
         </DataState>
       </section>
@@ -140,7 +181,7 @@ export function PatientPortalPage() {
         <div className="hide-scrollbar flex snap-x gap-4 overflow-x-auto pb-2">
           {providers.map((provider) => (
             <div
-              key={provider.name}
+              key={provider.id}
               className="w-48 flex-shrink-0 snap-start clinical-card flex flex-col items-center p-4 text-center transition-shadow hover:shadow-md"
             >
               <div className="mb-2 h-20 w-20 overflow-hidden rounded-full border-2 border-primary-container/10">
@@ -148,13 +189,57 @@ export function PatientPortalPage() {
               </div>
               <h4 className="text-body-md font-semibold">{provider.name}</h4>
               <p className="mb-4 text-label-sm text-on-surface-variant">{provider.specialty}</p>
-              <button type="button" className="w-full rounded-lg bg-primary py-2 text-label-md text-white hover:bg-primary-container">
+              <button
+                type="button"
+                onClick={() =>
+                  setBookingProvider({
+                    name: provider.name,
+                    department: provider.department,
+                    avatar: provider.avatar,
+                  })
+                }
+                className="w-full rounded-lg bg-primary py-2 text-label-md text-white hover:bg-primary-container"
+              >
                 Book Again
               </button>
             </div>
           ))}
         </div>
       </section>
+
+      {bookingProvider && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-xl bg-surface-container-lowest p-6 shadow-xl">
+            <h3 className="text-headline-sm font-semibold">Book with {bookingProvider.name}</h3>
+            <p className="mt-2 text-body-sm text-on-surface-variant">{bookingProvider.department}</p>
+            <div className="mt-6 flex flex-col gap-3">
+              <button
+                type="button"
+                disabled={booking}
+                onClick={() => void handleBook('In-Person')}
+                className="rounded-lg bg-primary py-3 text-label-md text-on-primary disabled:opacity-60"
+              >
+                {booking ? 'Booking...' : 'In-Person Visit'}
+              </button>
+              <button
+                type="button"
+                disabled={booking}
+                onClick={() => void handleBook('Telehealth')}
+                className="rounded-lg border border-primary py-3 text-label-md text-primary disabled:opacity-60"
+              >
+                {booking ? 'Booking...' : 'Telehealth Session'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBookingProvider(null)}
+                className="text-label-md text-on-surface-variant hover:underline"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AppShell>
   )
 }
@@ -248,6 +333,12 @@ export function PatientAppointmentsPage() {
 
 export function PatientProvidersPage() {
   const { theme, toggleTheme } = useTheme()
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.providers(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
+  const providers = data?.providers ?? []
 
   return (
     <AppShell
@@ -262,20 +353,25 @@ export function PatientProvidersPage() {
       theme={theme}
     >
       <h2 className="mb-6 text-headline-lg font-bold">Your Providers</h2>
+      <DataState loading={loading} error={error} onRetry={reload}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {providers.map((provider) => (
-          <div key={provider.name} className="clinical-card flex flex-col items-center p-6 text-center">
+          <div key={provider.id} className="clinical-card flex flex-col items-center p-6 text-center">
             <div className="mb-4 h-24 w-24 overflow-hidden rounded-full border-2 border-primary-container/10">
               <img src={provider.avatar} alt="" className="h-full w-full object-cover" />
             </div>
             <h3 className="text-headline-sm font-semibold">{provider.name}</h3>
             <p className="mb-4 text-body-sm text-on-surface-variant">{provider.specialty}</p>
-            <button type="button" className="w-full rounded-lg bg-primary py-2 text-label-md text-on-primary">
+            <Link
+              to="/patient"
+              className="w-full rounded-lg bg-primary py-2 text-center text-label-md text-on-primary"
+            >
               Schedule Appointment
-            </button>
+            </Link>
           </div>
         ))}
       </div>
+      </DataState>
     </AppShell>
   )
 }

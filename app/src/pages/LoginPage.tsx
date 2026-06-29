@@ -1,23 +1,14 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/ui/Icon'
 import { homePathForRole, useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
-import type { UserRole } from '../api/types'
-
-const demoAccounts = [
-  { role: 'admin' as const, email: 'admin@carecommand.com', password: 'admin123', label: 'Admin' },
-  { role: 'clinician' as const, email: 'clinician@careflow.com', password: 'clinician123', label: 'Clinician' },
-  { role: 'patient' as const, email: 'patient@careflow.com', password: 'patient123', label: 'Patient' },
-]
 
 export function LoginPage() {
   const { login, user } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const location = useLocation()
-  const [params] = useSearchParams()
-  const preferredRole = params.get('role') as UserRole | null
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -44,12 +35,6 @@ export function LoginPage() {
     }
   }
 
-  const fillDemo = (account: (typeof demoAccounts)[number]) => {
-    setEmail(account.email)
-    setPassword(account.password)
-    setError(null)
-  }
-
   return (
     <div className="min-h-dvh bg-background">
       <header className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-6">
@@ -72,28 +57,15 @@ export function LoginPage() {
           <p className="text-label-md uppercase tracking-wider text-secondary">Secure Access</p>
           <h1 className="mt-2 text-headline-lg font-bold text-on-surface">Sign in to CareCommand</h1>
           <p className="mt-3 max-w-md text-body-md text-on-surface-variant">
-            Role-based authentication for admin operations, clinical workflows, and patient self-service.
+            Enter your email and password to access your portal.
           </p>
 
-          <div className="mt-8 space-y-3">
-            <p className="text-label-md text-on-surface-variant">Demo accounts — click to autofill</p>
-            <div className="flex flex-wrap gap-2">
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.role}
-                  type="button"
-                  onClick={() => fillDemo(account)}
-                  className={`rounded-full border px-4 py-2 text-label-md transition-colors ${
-                    preferredRole === account.role || email === account.email
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-outline-variant hover:bg-surface-container-low'
-                  }`}
-                >
-                  {account.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="mt-8 text-body-md text-on-surface-variant">
+            New here?{' '}
+            <Link to="/register" className="font-medium text-primary hover:underline">
+              Create an account
+            </Link>
+          </p>
         </section>
 
         <section className="clinical-card p-8">

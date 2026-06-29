@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
+import { dataApi } from '../api/client'
 import { Icon } from '../components/ui/Icon'
+import { DataState } from '../components/ui/DataState'
 import { homePathForRole, useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
+import { LIVE_POLL_MS, useAsyncData } from '../hooks/useAsyncData'
 
 const portals = [
   {
@@ -33,6 +36,11 @@ const portals = [
 export function LandingPage() {
   const { theme, toggleTheme } = useTheme()
   const { user, isAuthenticated } = useAuth()
+  const { data: stats, loading, error, reload } = useAsyncData(
+    () => dataApi.publicStats(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
 
   return (
     <div className="min-h-dvh bg-background">
@@ -50,12 +58,20 @@ export function LandingPage() {
               Go to dashboard
             </Link>
           ) : (
-            <Link
-              to="/login"
-              className="rounded-lg border border-primary px-4 py-2 text-label-md text-primary hover:bg-primary/5"
-            >
-              Sign in
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/register"
+                className="rounded-lg bg-primary px-4 py-2 text-label-md text-on-primary hover:opacity-90"
+              >
+                Create account
+              </Link>
+              <Link
+                to="/login"
+                className="rounded-lg border border-primary px-4 py-2 text-label-md text-primary hover:bg-primary/5"
+              >
+                Sign in
+              </Link>
+            </div>
           )}
           <button
             type="button"
@@ -72,8 +88,7 @@ export function LandingPage() {
         <section className="mb-12 max-w-2xl">
           <h2 className="text-headline-md font-semibold text-on-surface">Choose your portal</h2>
           <p className="mt-2 text-body-md text-on-surface-variant">
-            Sign in with role-based access to admin operations, clinical workflows, and patient
-            self-service — backed by a live API.
+            Live platform data — create an account for your role, or sign in if you already have one.
           </p>
         </section>
 
@@ -81,7 +96,11 @@ export function LandingPage() {
           {portals.map((portal) => (
             <Link
               key={portal.id}
-              to={isAuthenticated ? homePathForRole(user!.role) : `/login?role=${portal.role}`}
+              to={
+                isAuthenticated
+                  ? homePathForRole(user!.role)
+                  : `/register?role=${portal.role}`
+              }
               className={`clinical-card group flex flex-col gap-4 p-8 transition-all hover:-translate-y-1 hover:shadow-lg ${portal.color}`}
             >
               <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-surface-container-low">
@@ -92,38 +111,20 @@ export function LandingPage() {
                 <p className="mt-1 text-body-md text-on-surface-variant">{portal.subtitle}</p>
               </div>
               <span className="mt-auto flex items-center gap-1 text-label-md text-primary">
-                {isAuthenticated ? 'Open portal' : 'Sign in to enter'}
+                {isAuthenticated ? 'Open portal' : 'Create account'}
                 <Icon name="arrow_forward" size={16} />
               </span>
             </Link>
           ))}
         </div>
 
-        {!isAuthenticated && (
-          <section className="mt-10 clinical-card p-6">
-            <h3 className="text-headline-sm font-semibold">Demo credentials</h3>
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {[
-                { role: 'Admin', email: 'admin@carecommand.com', password: 'admin123' },
-                { role: 'Clinician', email: 'clinician@careflow.com', password: 'clinician123' },
-                { role: 'Patient', email: 'patient@careflow.com', password: 'patient123' },
-              ].map((account) => (
-                <div key={account.email} className="rounded-lg bg-surface-container-low p-4 text-body-sm">
-                  <p className="font-semibold text-on-surface">{account.role}</p>
-                  <p className="mt-1 text-on-surface-variant">{account.email}</p>
-                  <p className="font-mono text-label-sm">{account.password}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
+        <DataState loading={loading} error={error} onRetry={reload}>
         <section className="mt-16 grid gap-4 md:grid-cols-4">
           {[
-            { label: 'Facilities', value: '18', icon: 'domain' },
-            { label: 'Active Staff', value: '2,847', icon: 'groups' },
-            { label: 'Patients Today', value: '412', icon: 'personal_injury' },
-            { label: 'System Uptime', value: '99.9%', icon: 'check_circle' },
+            { label: 'Facilities', value: String(stats?.facilities ?? '—'), icon: 'domain' },
+            { label: 'Active Staff', value: String(stats?.activeStaff ?? '—'), icon: 'groups' },
+            { label: 'Patients', value: String(stats?.patients ?? '—'), icon: 'personal_injury' },
+            { label: 'Open Shifts', value: String(stats?.openShifts ?? '—'), icon: 'event_busy' },
           ].map((stat) => (
             <div key={stat.label} className="clinical-card p-6">
               <Icon name={stat.icon} className="text-primary" />
@@ -132,6 +133,7 @@ export function LandingPage() {
             </div>
           ))}
         </section>
+        </DataState>
       </main>
     </div>
   )

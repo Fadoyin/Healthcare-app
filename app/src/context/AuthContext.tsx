@@ -6,6 +6,7 @@ interface AuthContextValue {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<User>
+  register: (name: string, email: string, password: string, role: UserRole) => Promise<User>
   logout: () => Promise<void>
   isAuthenticated: boolean
 }
@@ -40,6 +41,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return loggedInUser
   }, [])
 
+  const register = useCallback(
+    async (name: string, email: string, password: string, role: UserRole) => {
+      const { token, user: registeredUser } = await authApi.register(name, email, password, role)
+      setToken(token)
+      setUser(registeredUser)
+      return registeredUser
+    },
+    [],
+  )
+
   const logout = useCallback(async () => {
     try {
       if (getToken()) await authApi.logout()
@@ -56,10 +67,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       login,
+      register,
       logout,
       isAuthenticated: !!user,
     }),
-    [user, loading, login, logout],
+    [user, loading, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

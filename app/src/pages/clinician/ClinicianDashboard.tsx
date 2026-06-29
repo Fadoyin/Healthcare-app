@@ -5,27 +5,36 @@ import { Icon } from '../../components/ui/Icon'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
+import { formatTodayHeading } from '../../utils/date'
 
-const sidebarFooter = (
-  <div className="rounded-xl bg-surface-container-low p-4">
-    <div className="mb-1 text-label-sm uppercase text-on-surface-variant">Your Stats</div>
-    <div className="flex items-end justify-between">
-      <span className="text-headline-sm font-bold text-primary">36h</span>
-      <span className="text-label-sm text-on-surface-variant">this week</span>
+function WeeklyHoursFooter({ hours }: { hours: number }) {
+  const progress = Math.min((hours / 40) * 100, 100)
+  return (
+    <div className="rounded-xl bg-surface-container-low p-4">
+      <div className="mb-1 text-label-sm uppercase text-on-surface-variant">Your Stats</div>
+      <div className="flex items-end justify-between">
+        <span className="text-headline-sm font-bold text-primary">{hours}h</span>
+        <span className="text-label-sm text-on-surface-variant">this week</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-outline-variant">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+      </div>
     </div>
-    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-outline-variant">
-      <div className="h-full w-3/4 rounded-full bg-primary" />
-    </div>
-  </div>
-)
+  )
+}
 
 export function ClinicianDashboard() {
   const { theme, toggleTheme } = useTheme()
   const { user } = useAuth()
-  const { data, loading, error, reload } = useAsyncData(() => dataApi.clinicianDashboard(), [])
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.clinicianDashboard(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
   const clinicianPatients = data?.patients ?? []
   const stats = data?.stats ?? []
+  const weeklyHours = data?.weeklyHours ?? 0
 
   return (
     <AppShell
@@ -37,7 +46,7 @@ export function ClinicianDashboard() {
         { to: '/clinician/logs', label: 'Logs', icon: 'history_edu' },
         { to: '/clinician/profile', label: 'Profile', icon: 'account_circle' },
       ]}
-      sidebarFooter={sidebarFooter}
+      sidebarFooter={<WeeklyHoursFooter hours={weeklyHours} />}
       onThemeToggle={toggleTheme}
       theme={theme}
     >
@@ -45,7 +54,7 @@ export function ClinicianDashboard() {
       <section className="mb-8">
         <p className="text-label-md uppercase tracking-wider text-secondary">Good morning</p>
         <h2 className="text-headline-lg font-bold">{user?.name ?? 'Clinician'}</h2>
-        <p className="text-body-md text-on-surface-variant">{user?.title ?? 'CareFlow'} · Tuesday, Oct 24</p>
+        <p className="text-body-md text-on-surface-variant">{user?.title ?? 'CareFlow'} · {formatTodayHeading()}</p>
       </section>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-3">

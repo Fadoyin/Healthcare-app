@@ -2,19 +2,48 @@ import { Link, useParams } from 'react-router-dom'
 import { dataApi } from '../../api/client'
 import { AppShell } from '../../components/layout/AppShell'
 import { Icon } from '../../components/ui/Icon'
-import { facilities as staticFacilities } from '../../data/mockData'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
 
 export function FacilityDetailPage() {
   const { id } = useParams()
   const { theme, toggleTheme } = useTheme()
   const { data, loading, error, reload } = useAsyncData(
-    () => dataApi.facility(id ?? 'northside'),
+    () => dataApi.facility(id ?? ''),
     [id],
+    { pollInterval: LIVE_POLL_MS },
   )
-  const facility = data?.facility ?? staticFacilities.find((f) => f.id === id) ?? staticFacilities[0]
+  const facility = data?.facility
+
+  if (!loading && !facility && !error) {
+    return (
+      <AppShell
+        brand="Clinical Admin Portal"
+        navItems={[
+          { to: '/admin', label: 'Dashboard', icon: 'dashboard' },
+          { to: '/admin/staff', label: 'Staff Directory', icon: 'badge' },
+        ]}
+        onThemeToggle={toggleTheme}
+        theme={theme}
+      >
+        <p className="text-body-md text-on-surface-variant">Facility not found.</p>
+      </AppShell>
+    )
+  }
+
+  if (!facility) {
+    return (
+      <AppShell
+        brand="Clinical Admin Portal"
+        navItems={[{ to: '/admin', label: 'Dashboard', icon: 'dashboard' }]}
+        onThemeToggle={toggleTheme}
+        theme={theme}
+      >
+        <DataState loading={loading} error={error} onRetry={reload} />
+      </AppShell>
+    )
+  }
 
   return (
     <AppShell

@@ -3,19 +3,47 @@ import { useLocation } from 'react-router-dom'
 import { dataApi } from '../../api/client'
 import { AppShell } from '../../components/layout/AppShell'
 import { Icon } from '../../components/ui/Icon'
-import { calendarDays } from '../../data/mockData'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
+import { formatMonthYear, getCurrentWeekDays } from '../../utils/date'
+
+function WeeklyHoursFooter({ hours }: { hours: number }) {
+  const progress = Math.min((hours / 40) * 100, 100)
+  return (
+    <div className="rounded-xl bg-surface-container-low p-4">
+      <div className="mb-1 text-label-sm uppercase text-on-surface-variant">Your Stats</div>
+      <div className="flex items-end justify-between">
+        <span className="text-headline-sm font-bold text-primary">{hours}h</span>
+        <span className="text-label-sm text-on-surface-variant">this week</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-outline-variant">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+      </div>
+    </div>
+  )
+}
 
 export function ShiftBookingPage() {
   const { theme, toggleTheme } = useTheme()
   const location = useLocation()
   const isAdmin = location.pathname.startsWith('/admin')
-  const [selectedDay, setSelectedDay] = useState(24)
+  const weekDays = getCurrentWeekDays()
+  const today = weekDays.find((day) => day.isToday)?.date ?? weekDays[0]?.date ?? 1
+  const [selectedDay, setSelectedDay] = useState(today)
   const [actionId, setActionId] = useState<string | null>(null)
-  const { data, loading, error, reload } = useAsyncData(() => dataApi.shifts(), [])
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.shifts(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
+  const { data: clinicianData } = useAsyncData(
+    () => (isAdmin ? Promise.resolve(null) : dataApi.clinicianDashboard()),
+    [isAdmin],
+    { pollInterval: LIVE_POLL_MS },
+  )
   const shifts = data?.shifts ?? []
+  const weeklyHours = clinicianData?.weeklyHours ?? 0
 
   const handleBook = async (id: string) => {
     setActionId(id)
@@ -53,24 +81,11 @@ export function ShiftBookingPage() {
         { to: '/clinician/profile', label: 'Profile', icon: 'account_circle' },
       ]
 
-  const sidebarFooter = (
-    <div className="rounded-xl bg-surface-container-low p-4">
-      <div className="mb-1 text-label-sm uppercase text-on-surface-variant">Your Stats</div>
-      <div className="flex items-end justify-between">
-        <span className="text-headline-sm font-bold text-primary">36h</span>
-        <span className="text-label-sm text-on-surface-variant">this week</span>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-outline-variant">
-        <div className="h-full w-3/4 rounded-full bg-primary" />
-      </div>
-    </div>
-  )
-
   return (
     <AppShell
       brand={isAdmin ? 'CareCommand' : 'CareFlow'}
       navItems={navItems}
-      sidebarFooter={isAdmin ? undefined : sidebarFooter}
+      sidebarFooter={isAdmin ? undefined : <WeeklyHoursFooter hours={weeklyHours} />}
       onThemeToggle={toggleTheme}
       theme={theme}
     >
@@ -78,12 +93,12 @@ export function ShiftBookingPage() {
       <section className="mb-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-headline-sm font-semibold">Book Shifts</h2>
-          <span className="text-label-md text-on-surface-variant">October 2023</span>
+          <span className="text-label-md text-on-surface-variant">{formatMonthYear()}</span>
         </div>
         <div className="hide-scrollbar flex gap-2 overflow-x-auto py-1">
-          {calendarDays.map((day) => (
+          {weekDays.map((day) => (
             <button
-              key={day.date}
+              key={`${day.day}-${day.date}`}
               type="button"
               onClick={() => setSelectedDay(day.date)}
               className={`flex h-20 w-14 flex-shrink-0 flex-col items-center justify-center rounded-xl transition-all active:scale-95 ${
@@ -119,7 +134,10 @@ export function ShiftBookingPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {shifts.map((shift) => (
+        {shifts.length === 0 ? (
+          <p className="col-span-full text-body-md text-on-surface-variant">No shifts available right now.</p>
+        ) : (
+          shifts.map((shift) => (
           <div
             key={shift.id}
             className={`relative rounded-xl border border-outline-variant bg-surface-container-lowest p-6 ${
@@ -174,7 +192,8 @@ export function ShiftBookingPage() {
               )}
             </div>
           </div>
-        ))}
+          ))
+        )}
       </section>
       </DataState>
     </AppShell>

@@ -61,11 +61,17 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
+  register: (name: string, email: string, password: string, role: User['role']) =>
+    api<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password, role }),
+    }),
   me: () => api<{ user: User }>('/auth/me'),
   logout: () => api<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
 }
 
 export const dataApi = {
+  publicStats: () => api<import('./types').PublicStats>('/public/stats'),
   adminDashboard: () => api<AdminDashboardData>('/dashboard/admin'),
   clinicianDashboard: () => api<ClinicianDashboardData>('/dashboard/clinician'),
   facilities: () => api<{ facilities: Facility[] }>('/facilities'),
@@ -77,9 +83,26 @@ export const dataApi = {
     api<{ medications: Medication[] }>(`/patients/${patientId}/medications`),
   administerMedication: (id: string) =>
     api<{ medication: Medication }>(`/medications/${id}/administer`, { method: 'POST' }),
-  activityLogs: () => api<{ logs: import('./types').ActivityLog[] }>('/activity-logs'),
-  staff: () => api<{ staff: StaffMember[] }>('/staff'),
+  activityLogs: () =>
+    api<{ logs: import('./types').ActivityLog[]; stats: import('./types').ActivityLogStats }>(
+      '/activity-logs',
+    ),
+  staff: () => api<{ staff: StaffMember[]; stats: import('./types').StaffStats }>('/staff'),
+  analytics: () => api<import('./types').AnalyticsSummary>('/analytics'),
+  providers: () => api<{ providers: import('./types').Provider[] }>('/providers'),
   appointments: () => api<{ appointments: Appointment[] }>('/appointments'),
+  createAppointment: (input: {
+    doctor: string
+    department: string
+    type: 'In-Person' | 'Telehealth'
+    date: string
+    time: string
+    avatar?: string
+  }) =>
+    api<{ appointment: Appointment }>('/appointments', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
   leaveRequests: () => api<{ requests: LeaveRequest[] }>('/leave-requests'),
   createLeaveRequest: (dates: string, type: string) =>
     api<{ request: LeaveRequest }>('/leave-requests', {

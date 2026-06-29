@@ -120,13 +120,14 @@ function mapActivityLog(row: {
   action: string
   timestamp: string
   severity: string
+  createdAt: Date
 }): ActivityLog {
   return {
     id: row.id,
     type: row.type,
     user: row.user,
     action: row.action,
-    timestamp: row.timestamp,
+    timestamp: row.createdAt.toISOString(),
     severity: row.severity as ActivityLog['severity'],
   }
 }
@@ -199,9 +200,77 @@ export async function findUserById(id: string) {
   return row ? mapUser(row) : undefined
 }
 
+const roleDefaults: Record<UserRole, { avatar: string; title: string }> = {
+  admin: { avatar: AVATAR_ADMIN, title: 'Administrator' },
+  clinician: { avatar: AVATAR_CLINICIAN, title: 'Clinician' },
+  patient: { avatar: AVATAR_PATIENT, title: 'Patient' },
+}
+
+export async function createUser(input: {
+  name: string
+  email: string
+  password: string
+  role: UserRole
+}) {
+  const email = input.email.trim().toLowerCase()
+  const existing = await findUserByEmail(email)
+  if (existing) {
+    return { error: 'email_taken' as const }
+  }
+
+  const defaults = roleDefaults[input.role]
+  const row = await prisma.user.create({
+    data: {
+      id: `u${Date.now()}`,
+      email,
+      passwordHash: await bcrypt.hash(input.password, 10),
+      name: input.name.trim(),
+      role: input.role,
+      avatar: defaults.avatar,
+      title: defaults.title,
+    },
+  })
+
+  await addActivityLog({
+    type: 'System',
+    user: row.name,
+    action: `Created ${row.role} account`,
+    severity: 'normal',
+  })
+
+  if (input.role === 'clinician') {
+    await prisma.staffMember.create({
+      data: {
+        id: `st${Date.now()}`,
+        name: row.name,
+        role: 'Clinician',
+        dept: 'General Medicine',
+        status: 'Active',
+        credentials: 'Valid',
+      },
+    })
+  }
+
+  return { user: mapUser(row) }
+}
+
 export async function getFacilities() {
   const rows = await prisma.facility.findMany({ orderBy: { name: 'asc' } })
-  return rows.map(mapFacility)
+  const shiftCounts = await prisma.shift.groupBy({
+    by: ['facilityId'],
+    where: { status: 'available', facilityId: { not: null } },
+    _count: { _all: true },
+  })
+  const openByFacility = new Map(
+    shiftCounts.map((entry) => [entry.facilityId!, entry._count._all]),
+  )
+
+  return rows.map((row) =>
+    mapFacility({
+      ...row,
+      openShifts: openByFacility.get(row.id) ?? 0,
+    }),
+  )
 }
 
 export async function getFacilityById(id: string) {
@@ -317,14 +386,16 @@ export async function getActivityLogs() {
 }
 
 export async function addActivityLog(entry: Omit<ActivityLog, 'id' | 'timestamp'>) {
+  const now = new Date()
   const log = await prisma.activityLog.create({
     data: {
       id: `a${Date.now()}`,
       type: entry.type,
       user: entry.user,
       action: entry.action,
-      timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      timestamp: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       severity: entry.severity,
+      createdAt: now,
     },
   })
   return mapActivityLog(log)
@@ -378,58 +449,262 @@ export async function createLeaveRequest(
 }
 
 export async function getClinicianPatients() {
-  return prisma.patient.findMany({ orderBy: { room: 'asc' } })
+  const rows = await prisma.patient.findMany({
+    include: { medications: { where: { status: 'due' } } },
+    orderBy: { room: 'asc' },
+  })
+
+  return rows.map((patient) => ({
+    id: patient.id,
+    name: patient.name,
+    room: patient.room,
+    status: patient.status,
+    medsDue: patient.medications.length,
+  }))
+}
+
+export async function getClinicianWeeklyHours(userId: string) {
+  const weekStart = new Date()
+  weekStart.setHours(0, 0, 0, 0)
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
+
+  const shifts = await prisma.shift.findMany({
+    where: {
+      bookedById: userId,
+      status: 'confirmed',
+      scheduledAt: { gte: weekStart },
+    },
+  })
+
+  return shifts.reduce((total, shift) => total + shift.durationHours, 0)
+}
+
+export async function getAdminMetrics() {
+  const [staffTotal, onDutyStaff, facilities, openShifts, confirmedShifts] = await Promise.all([
+    prisma.staffMember.count(),
+    prisma.staffMember.count({
+      where: { status: { in: ['On Shift', 'Active', 'On Call'] } },
+    }),
+    prisma.facility.findMany(),
+    prisma.shift.count({ where: { status: 'available' } }),
+    prisma.shift.count({ where: { status: 'confirmed' } }),
+  ])
+
+  const staffingLevel = staffTotal > 0 ? Math.round((onDutyStaff / staffTotal) * 1000) / 10 : 0
+  const avgOccupancy =
+    facilities.length > 0
+      ? Math.round((facilities.reduce((sum, facility) => sum + facility.occupancy, 0) / facilities.length) * 10) /
+        10
+      : 0
+
+  return [
+    {
+      label: 'Staffing Level',
+      value: `${staffingLevel}%`,
+      change: `${onDutyStaff} on duty`,
+      icon: 'groups',
+      tone: 'primary' as const,
+    },
+    {
+      label: 'Open Shifts',
+      value: String(openShifts),
+      change: `${confirmedShifts} filled`,
+      icon: 'event_busy',
+      tone: (openShifts > 5 ? 'error' : 'secondary') as 'error' | 'secondary',
+    },
+    {
+      label: 'Bed Occupancy',
+      value: `${avgOccupancy}%`,
+      change: `${facilities.length} facilities`,
+      icon: 'bed',
+      tone: 'secondary' as const,
+    },
+  ]
+}
+
+export async function getUrgentActions() {
+  const actions: import('../src/api/types.js').UrgentAction[] = []
+  const facilities = await getFacilities()
+
+  for (const facility of facilities.filter((entry) => entry.openShifts >= 3)) {
+    actions.push({
+      id: `staff-${facility.id}`,
+      severity: 'critical',
+      icon: 'warning',
+      title: `Staff Shortage: ${facility.name}`,
+      description: `${facility.openShifts} open shifts need coverage.`,
+    })
+  }
+
+  const pendingLeave = await prisma.leaveRequest.count({ where: { status: 'Pending' } })
+  if (pendingLeave > 0) {
+    actions.push({
+      id: 'leave-pending',
+      severity: 'info',
+      icon: 'beach_access',
+      title: 'Pending Leave Requests',
+      description: `${pendingLeave} request(s) awaiting approval.`,
+    })
+  }
+
+  const medsDue = await getDueMedicationCount()
+  if (medsDue > 0) {
+    actions.push({
+      id: 'meds-due',
+      severity: 'critical',
+      icon: 'medication',
+      title: 'Medications Due',
+      description: `${medsDue} dose(s) require administration.`,
+    })
+  }
+
+  const recentErrors = await prisma.activityLog.count({
+    where: {
+      severity: 'error',
+      createdAt: { gte: new Date(Date.now() - 86_400_000) },
+    },
+  })
+  if (recentErrors > 0) {
+    actions.push({
+      id: 'system-errors',
+      severity: 'critical',
+      icon: 'error',
+      title: 'System Alerts',
+      description: `${recentErrors} error(s) in the last 24 hours.`,
+    })
+  }
+
+  return actions.slice(0, 5)
+}
+
+export async function getPublicStats() {
+  const [facilities, activeStaff, patients, openShifts] = await Promise.all([
+    prisma.facility.count(),
+    prisma.staffMember.count({
+      where: { status: { in: ['On Shift', 'Active', 'On Call'] } },
+    }),
+    prisma.patient.count(),
+    prisma.shift.count({ where: { status: 'available' } }),
+  ])
+
+  return { facilities, activeStaff, patients, openShifts }
+}
+
+export async function getStaffStats() {
+  const [total, onCall, pendingCreds, patients] = await Promise.all([
+    prisma.staffMember.count(),
+    prisma.staffMember.count({ where: { status: 'On Call' } }),
+    prisma.staffMember.count({ where: { credentials: 'Pending' } }),
+    prisma.patient.count(),
+  ])
+
+  const ratio = total > 0 ? (patients / total).toFixed(1) : '0'
+
+  return {
+    activeStaff: total,
+    onCall,
+    pendingCredentials: pendingCreds,
+    staffRatio: `1:${ratio}`,
+  }
+}
+
+export async function getAnalyticsSummary() {
+  const [facilities, openShifts, confirmedShifts] = await Promise.all([
+    prisma.facility.findMany(),
+    prisma.shift.count({ where: { status: 'available' } }),
+    prisma.shift.count({ where: { status: 'confirmed' } }),
+  ])
+
+  const avgOccupancy =
+    facilities.length > 0
+      ? facilities.reduce((sum, facility) => sum + facility.occupancy, 0) / facilities.length
+      : 0
+  const peakOccupancy =
+    facilities.length > 0 ? Math.max(...facilities.map((facility) => facility.occupancy)) : 0
+
+  return {
+    avgOccupancy: `${Math.round(avgOccupancy * 10) / 10}%`,
+    peakLoad: `${peakOccupancy}%`,
+    openShifts30d: String(openShifts + confirmedShifts),
+    monthlyOccupancy: facilities.map((facility) => facility.occupancy),
+  }
+}
+
+export async function getActivityLogStats() {
+  const since = new Date(Date.now() - 86_400_000)
+  const [last24h, errors] = await Promise.all([
+    prisma.activityLog.count({ where: { createdAt: { gte: since } } }),
+    prisma.activityLog.count({ where: { severity: 'error', createdAt: { gte: since } } }),
+  ])
+
+  const integrity = last24h > 0 ? Math.round(((last24h - errors) / last24h) * 1000) / 10 : 100
+
+  return { last24h, integrity }
+}
+
+export async function getProviders() {
+  const staff = await prisma.staffMember.findMany({ orderBy: { name: 'asc' } })
+
+  return staff.map((member) => ({
+    id: member.id,
+    name: member.name,
+    specialty: member.dept,
+    avatar: AVATAR_CLINICIAN,
+    department: member.dept,
+  }))
+}
+
+export async function createAppointment(
+  patientId: string,
+  patientName: string,
+  input: {
+    doctor: string
+    department: string
+    type: 'In-Person' | 'Telehealth'
+    date: string
+    time: string
+    avatar?: string
+  },
+) {
+  const row = await prisma.appointment.create({
+    data: {
+      id: `ap${Date.now()}`,
+      patientId,
+      doctor: input.doctor,
+      department: input.department,
+      type: input.type === 'In-Person' ? 'InPerson' : 'Telehealth',
+      date: input.date,
+      time: input.time,
+      avatar: input.avatar ?? AVATAR_CLINICIAN,
+    },
+  })
+
+  await addActivityLog({
+    type: 'Clinical',
+    user: patientName,
+    action: `Booked ${input.type} appointment with ${input.doctor}`,
+    severity: 'normal',
+  })
+
+  return mapAppointment(row)
 }
 
 export async function isDatabaseSeeded() {
-  const count = await prisma.user.count()
+  const count = await prisma.facility.count()
   return count > 0
 }
 
 export async function seedDatabase() {
-  const seeds = [
-    {
-      id: 'u1',
-      email: 'admin@carecommand.com',
-      password: 'admin123',
-      role: 'admin' as const,
-      name: 'Admin User',
-      avatar: AVATAR_ADMIN,
-      title: 'Regional Administrator',
+  await prisma.activityLog.create({
+    data: {
+      id: 'a-boot',
+      type: 'System',
+      user: 'System',
+      action: 'CareCommand platform initialized — live data sync active',
+      timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      severity: 'normal',
     },
-    {
-      id: 'u2',
-      email: 'clinician@careflow.com',
-      password: 'clinician123',
-      role: 'clinician' as const,
-      name: 'Dr. Sarah Jenkins',
-      avatar: AVATAR_CLINICIAN,
-      title: 'Senior Clinician · Pediatrics',
-    },
-    {
-      id: 'u3',
-      email: 'patient@careflow.com',
-      password: 'patient123',
-      role: 'patient' as const,
-      name: 'Sarah Mitchell',
-      avatar: AVATAR_PATIENT,
-      title: 'Patient',
-    },
-  ]
-
-  for (const seed of seeds) {
-    await prisma.user.create({
-      data: {
-        id: seed.id,
-        email: seed.email.toLowerCase(),
-        passwordHash: await bcrypt.hash(seed.password, 10),
-        name: seed.name,
-        role: seed.role,
-        avatar: seed.avatar,
-        title: seed.title,
-      },
-    })
-  }
+  })
 
   await prisma.facility.createMany({
     data: [
@@ -439,7 +714,7 @@ export async function seedDatabase() {
         location: 'Chicago, IL',
         status: 'Active',
         occupancy: 92,
-        openShifts: 12,
+        openShifts: 0,
         incidentRate: -0.2,
         incidentTrend: 'down',
       },
@@ -449,7 +724,7 @@ export async function seedDatabase() {
         location: 'Oak Park, IL',
         status: 'Active',
         occupancy: 78,
-        openShifts: 4,
+        openShifts: 0,
         incidentRate: 1.1,
         incidentTrend: 'up',
       },
@@ -466,39 +741,48 @@ export async function seedDatabase() {
     ],
   })
 
+  const now = new Date()
   await prisma.shift.createMany({
     data: [
       {
         id: 's1',
+        facilityId: 'northside',
         department: 'Emergency Dept (ER)',
         deptIcon: 'emergency',
         title: 'Night Shift',
         time: '19:00 — 07:00 (12h)',
         role: 'Senior Staff Nurse',
-        status: 'confirmed',
-        assignedBy: 'Head Nurse',
-        bookedById: 'u2',
+        status: 'available',
+        durationHours: 12,
+        scheduledAt: now,
       },
       {
         id: 's2',
+        facilityId: 'northside',
         department: 'ICU - Unit A',
         deptIcon: 'monitor_heart',
         title: 'Day Shift',
         time: '07:00 — 19:00 (12h)',
         role: 'Registered Nurse',
         status: 'available',
+        durationHours: 12,
+        scheduledAt: now,
       },
       {
         id: 's3',
+        facilityId: 'westside',
         department: 'Surgery - Theatre 4',
         deptIcon: 'stethoscope',
         title: 'Day Shift',
         time: '08:00 — 16:00 (8h)',
         role: 'Lead Clinician',
         status: 'available',
+        durationHours: 8,
+        scheduledAt: now,
       },
       {
         id: 's4',
+        facilityId: 'northside',
         department: 'Pediatrics',
         deptIcon: 'child_care',
         title: 'Night Shift',
@@ -506,15 +790,17 @@ export async function seedDatabase() {
         role: 'Support Staff',
         status: 'available',
         urgent: true,
+        durationHours: 12,
+        scheduledAt: now,
       },
     ],
   })
 
   await prisma.patient.createMany({
     data: [
-      { id: 'p1', name: 'John Doe', room: '402', status: 'Critical', medsDue: 3 },
-      { id: 'p2', name: 'Emily Carter', room: '215', status: 'Stable', medsDue: 1 },
-      { id: 'p3', name: 'Robert Hayes', room: '118', status: 'Observation', medsDue: 2 },
+      { id: 'p1', name: 'John Doe', room: '402', status: 'Critical', medsDue: 0 },
+      { id: 'p2', name: 'Emily Carter', room: '215', status: 'Stable', medsDue: 0 },
+      { id: 'p3', name: 'Robert Hayes', room: '118', status: 'Observation', medsDue: 0 },
     ],
   })
 
@@ -545,77 +831,13 @@ export async function seedDatabase() {
         schedule: '08:00 PM',
         status: 'upcoming',
       },
-    ],
-  })
-
-  await prisma.activityLog.createMany({
-    data: [
       {
-        id: 'a1',
-        type: 'Clinical',
-        user: 'Dr. Sarah Jenkins',
-        action: 'Updated medication order for John Doe',
-        timestamp: '08:42 AM',
-        severity: 'normal',
-      },
-      {
-        id: 'a2',
-        type: 'System',
-        user: 'System',
-        action: 'Automated vitals sync completed — Ward B',
-        timestamp: '08:30 AM',
-        severity: 'normal',
-      },
-      {
-        id: 'a3',
-        type: 'Admin',
-        user: 'Admin User',
-        action: 'Modified shift schedule for ICU Unit A',
-        timestamp: '07:55 AM',
-        severity: 'normal',
-      },
-      {
-        id: 'a4',
-        type: 'Error',
-        user: 'System',
-        action: 'Failed wristband scan — retry required',
-        timestamp: '07:12 AM',
-        severity: 'error',
-      },
-    ],
-  })
-
-  await prisma.leaveRequest.createMany({
-    data: [
-      { id: 'l1', userId: 'u2', dates: 'Dec 23–27, 2024', type: 'Annual Leave', status: 'Approved' },
-      { id: 'l2', userId: 'u2', dates: 'Jan 15, 2025', type: 'Personal Day', status: 'Pending' },
-      { id: 'l3', userId: 'u2', dates: 'Feb 3–5, 2025', type: 'Study Leave', status: 'Rejected' },
-    ],
-  })
-
-  await prisma.appointment.createMany({
-    data: [
-      {
-        id: 'ap1',
-        patientId: 'u3',
-        doctor: 'Dr. Julian Thorne',
-        department: 'Cardiology Department',
-        type: 'InPerson',
-        date: 'Oct 24, 2023',
-        time: '10:30 AM',
-        avatar:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuB8C91TVpvvsyE4D8tB-I1HO0T5QBms-1uAu3AMa1tPBFfnxiN7ptuP01zxW2rjCRUGlAGJuWYCPFcmoK0iVlYKoetbRvSrPR2miLbbq_qFHxykvvY6PMqRhW7Bq2SVhX1K9HjEX8ka-N34jJsfZ_O40rzquxUnLUi0Prvwdc9iWSjh97bc33XoiQADT5V1SW2E7YvmfjpwB7VXw4WBkIhZOFabbfFBdk1jT-FwVbF70xVgJD_pQUJP11nKvbvAIIc-RW5xAPFQex0',
-      },
-      {
-        id: 'ap2',
-        patientId: 'u3',
-        doctor: 'Dr. Elena Rodriguez',
-        department: 'Primary Care',
-        type: 'Telehealth',
-        date: 'Oct 28, 2023',
-        time: '02:15 PM',
-        avatar:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBI4whqxh5NVq4mZkwcc1ZK87FGqyNfmM88dFnVLl_wVfv-JYwWk87nPmCfF4tfvXbXwVHl8vpkrSW167sEvhSwHPnNHKGpqH22mhjMfL6d2WwvZam_PsaOkdJDkqv0EswQnZImB6qZvh0zvoeGYqBBnZF5fCqczDrwEEpf0bYlpNxHcwajCqoCmeS_4LYw-Q5p2238X71fhr9xWMpiSfYK9BGJxk_MHYjeiDr97oWq8UGV745nf2nD5LsrBsQ2fPD0Id0hGnvGLXU',
+        id: 'm4',
+        patientId: 'p2',
+        name: 'Metformin',
+        dose: '500mg PO',
+        schedule: '08:00 AM',
+        status: 'due',
       },
     ],
   })

@@ -5,7 +5,7 @@ import { AppShell } from '../../components/layout/AppShell'
 import { Icon } from '../../components/ui/Icon'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
 
 const PATIENT_ID = 'p1'
 
@@ -18,6 +18,7 @@ export function MedicationAdministrationPage() {
   const { data, loading, error, reload } = useAsyncData(
     () => dataApi.medications(PATIENT_ID),
     [],
+    { pollInterval: LIVE_POLL_MS },
   )
   const medications = data?.medications ?? []
 

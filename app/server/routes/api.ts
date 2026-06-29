@@ -4,18 +4,25 @@ import {
   administerMedication,
   bookShift,
   cancelShift,
+  createAppointment,
   createLeaveRequest,
+  getActivityLogStats,
   getActivityLogs,
+  getAdminMetrics,
+  getAnalyticsSummary,
   getAppointments,
-  getAvailableShiftCount,
   getClinicianPatients,
+  getClinicianWeeklyHours,
   getDueMedicationCount,
   getFacilities,
   getFacilityById,
   getLeaveRequests,
   getMedicationsByPatient,
+  getProviders,
   getShifts,
   getStaffMembers,
+  getStaffStats,
+  getUrgentActions,
 } from '../store.js'
 
 const router = Router()
@@ -23,32 +30,30 @@ const router = Router()
 router.use(requireAuth)
 
 router.get('/dashboard/admin', requireRole('admin'), async (_req, res) => {
-  const [facilities, openShifts] = await Promise.all([getFacilities(), getAvailableShiftCount()])
+  const [metrics, urgentActions, facilities] = await Promise.all([
+    getAdminMetrics(),
+    getUrgentActions(),
+    getFacilities(),
+  ])
 
-  res.json({
-    metrics: [
-      { label: 'Staffing Level', value: '94.2%', change: '+2.4%', icon: 'groups', tone: 'primary' },
-      { label: 'Open Shifts', value: String(openShifts), change: '-12 shifts', icon: 'event_busy', tone: 'error' },
-      { label: 'Bed Occupancy', value: '88.7%', change: '+5.1%', icon: 'bed', tone: 'secondary' },
-    ],
-    urgentActions: [
-      { id: '1', severity: 'critical', icon: 'warning', title: 'Staff Shortage: Wing B', description: 'Northside Facility requires immediate RN coverage.' },
-      { id: '2', severity: 'critical', icon: 'medical_information', title: 'Compliance Renewal', description: 'Medical equipment certification expiring in 48h.' },
-      { id: '3', severity: 'info', icon: 'description', title: 'Pending Incident Report', description: 'Review required for Case #4829 from East Wing.' },
-    ],
-    facilities,
-  })
+  res.json({ metrics, urgentActions, facilities })
 })
 
-router.get('/dashboard/clinician', requireRole('clinician', 'admin'), async (_req, res) => {
-  const [patients, medsDue] = await Promise.all([getClinicianPatients(), getDueMedicationCount()])
+router.get('/dashboard/clinician', requireRole('clinician', 'admin'), async (req, res) => {
+  const userId = req.user!.id
+  const [patients, medsDue, weeklyHours] = await Promise.all([
+    getClinicianPatients(),
+    getDueMedicationCount(),
+    getClinicianWeeklyHours(userId),
+  ])
 
   res.json({
     patients,
+    weeklyHours,
     stats: [
-      { label: 'Patients Assigned', value: '8', icon: 'personal_injury' },
+      { label: 'Patients Assigned', value: String(patients.length), icon: 'personal_injury' },
       { label: 'Meds Due', value: String(medsDue), icon: 'medication' },
-      { label: 'Hours This Week', value: '36h', icon: 'schedule' },
+      { label: 'Hours This Week', value: `${weeklyHours}h`, icon: 'schedule' },
     ],
   })
 })
@@ -115,11 +120,21 @@ router.post('/medications/:id/administer', requireRole('clinician', 'admin'), as
 })
 
 router.get('/activity-logs', requireRole('admin', 'clinician'), async (_req, res) => {
-  res.json({ logs: await getActivityLogs() })
+  const [logs, stats] = await Promise.all([getActivityLogs(), getActivityLogStats()])
+  res.json({ logs, stats })
 })
 
 router.get('/staff', requireRole('admin'), async (_req, res) => {
-  res.json({ staff: await getStaffMembers() })
+  const [staff, stats] = await Promise.all([getStaffMembers(), getStaffStats()])
+  res.json({ staff, stats })
+})
+
+router.get('/analytics', requireRole('admin'), async (_req, res) => {
+  res.json(await getAnalyticsSummary())
+})
+
+router.get('/providers', requireRole('patient', 'admin', 'clinician'), async (_req, res) => {
+  res.json({ providers: await getProviders() })
 })
 
 router.get('/appointments', requireRole('patient', 'admin', 'clinician'), async (req, res) => {
@@ -127,6 +142,33 @@ router.get('/appointments', requireRole('patient', 'admin', 'clinician'), async 
     req.user!.role === 'patient' ? req.user!.id : undefined,
   )
   res.json({ appointments })
+})
+
+router.post('/appointments', requireRole('patient'), async (req, res) => {
+  const { doctor, department, type, date, time, avatar } = req.body as {
+    doctor?: string
+    department?: string
+    type?: 'In-Person' | 'Telehealth'
+    date?: string
+    time?: string
+    avatar?: string
+  }
+
+  if (!doctor || !department || !type || !date || !time) {
+    res.status(400).json({ error: 'Doctor, department, type, date, and time are required' })
+    return
+  }
+
+  const appointment = await createAppointment(req.user!.id, req.user!.name, {
+    doctor,
+    department,
+    type,
+    date,
+    time,
+    avatar,
+  })
+
+  res.status(201).json({ appointment })
 })
 
 router.get('/leave-requests', requireRole('clinician', 'admin'), async (req, res) => {

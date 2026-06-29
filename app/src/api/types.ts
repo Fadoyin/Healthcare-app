@@ -103,6 +103,41 @@ export interface AdminDashboardData {
 export interface ClinicianDashboardData {
   patients: { id: string; name: string; room: string; status: string; medsDue: number }[]
   stats: { label: string; value: string; icon: string }[]
+  weeklyHours: number
+}
+
+export interface Provider {
+  id: string
+  name: string
+  specialty: string
+  avatar: string
+  department: string
+}
+
+export interface PublicStats {
+  facilities: number
+  activeStaff: number
+  patients: number
+  openShifts: number
+}
+
+export interface StaffStats {
+  activeStaff: number
+  onCall: number
+  pendingCredentials: number
+  staffRatio: string
+}
+
+export interface ActivityLogStats {
+  last24h: number
+  integrity: number
+}
+
+export interface AnalyticsSummary {
+  avgOccupancy: string
+  peakLoad: string
+  openShifts30d: string
+  monthlyOccupancy: number[]
 }
 
 export interface StaffMember {
@@ -112,10 +147,4 @@ export interface StaffMember {
   dept: string
   status: string
   credentials: string
-}
-
-export interface Provider {
-  name: string
-  specialty: string
-  avatar: string
 }

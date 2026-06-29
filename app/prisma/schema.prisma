@@ -71,20 +71,25 @@ model Facility {
   openShifts    Int
   incidentRate  Float
   incidentTrend IncidentTrend
+  shifts        Shift[]
 }
 
 model Shift {
-  id         String      @id
-  department String
-  deptIcon   String
-  title      String
-  time       String
-  role       String
-  status     ShiftStatus
-  assignedBy String?
-  urgent     Boolean     @default(false)
-  bookedById String?
-  bookedBy   User?       @relation("BookedShifts", fields: [bookedById], references: [id])
+  id            String      @id
+  department    String
+  deptIcon      String
+  title         String
+  time          String
+  role          String
+  status        ShiftStatus
+  assignedBy    String?
+  urgent        Boolean     @default(false)
+  bookedById    String?
+  bookedBy      User?       @relation("BookedShifts", fields: [bookedById], references: [id])
+  facilityId    String?
+  facility      Facility?   @relation(fields: [facilityId], references: [id])
+  durationHours Int         @default(12)
+  scheduledAt   DateTime    @default(now())
 }
 
 model Patient {

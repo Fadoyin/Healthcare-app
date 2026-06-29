@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { LandingPage } from './pages/LandingPage'
 import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
 import { AdminDashboard } from './pages/admin/AdminDashboard'
 import { FacilityDetailPage, FacilitySettingsPage } from './pages/admin/FacilityPages'
 import { StaffDirectoryPage, StaffingAnalyticsPage } from './pages/admin/StaffPages'
@@ -30,6 +31,7 @@ function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
             <Route
               path="/admin"

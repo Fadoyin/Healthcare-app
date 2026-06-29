@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import authRoutes from './routes/auth.js'
 import apiRoutes from './routes/api.js'
 import { connectDatabase } from './db.js'
-import { isDatabaseSeeded, seedDatabase } from './store.js'
+import { getPublicStats, isDatabaseSeeded, seedDatabase } from './store.js'
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -28,7 +28,7 @@ async function prepareDatabase() {
   await connectDatabase()
 
   if (!(await isDatabaseSeeded())) {
-    console.log('Seeding database with demo data...')
+    console.log('Initializing platform data...')
     await seedDatabase()
   }
 }
@@ -44,11 +44,11 @@ export async function createApp() {
   app.use(express.json())
 
   app.get('/api/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      service: 'CareCommand API',
-      database: process.env.VERCEL ? 'sqlite-serverless' : 'sqlite',
-    })
+    res.json({ status: 'ok', service: 'CareCommand API', database: 'sqlite' })
+  })
+
+  app.get('/api/public/stats', async (_req, res) => {
+    res.json(await getPublicStats())
   })
 
   app.use('/api/auth', authRoutes)

@@ -2,18 +2,23 @@ import { Link } from 'react-router-dom'
 import { dataApi } from '../../api/client'
 import { AppShell } from '../../components/layout/AppShell'
 import { Icon } from '../../components/ui/Icon'
-import { MAP_IMAGE } from '../../data/mockData'
+import { MAP_IMAGE } from '../../constants/assets'
 import { useTheme } from '../../context/ThemeContext'
 import { DataState } from '../../components/ui/DataState'
-import { useAsyncData } from '../../hooks/useAsyncData'
+import { LIVE_POLL_MS, useAsyncData } from '../../hooks/useAsyncData'
 
 export function AdminDashboard() {
   const { theme, toggleTheme } = useTheme()
-  const { data, loading, error, reload } = useAsyncData(() => dataApi.adminDashboard(), [])
+  const { data, loading, error, reload } = useAsyncData(
+    () => dataApi.adminDashboard(),
+    [],
+    { pollInterval: LIVE_POLL_MS },
+  )
 
   const metrics = data?.metrics ?? []
   const urgentActions = data?.urgentActions ?? []
   const facilities = data?.facilities ?? []
+  const criticalCount = urgentActions.filter((action) => action.severity === 'critical').length
 
   return (
     <AppShell
@@ -120,7 +125,7 @@ export function AdminDashboard() {
             <div className="mb-6 flex items-center justify-between">
               <h3 className="text-headline-sm font-semibold">Urgent Actions</h3>
               <span className="rounded bg-error-container px-2 py-0.5 text-label-sm text-on-error-container">
-                3 Critical
+                {criticalCount} Critical
               </span>
             </div>
             <div className="space-y-4">
@@ -178,9 +183,13 @@ export function AdminDashboard() {
               <Icon name="check_circle" />
               <Icon name="info" className="text-on-primary/50" />
             </div>
-            <h4 className="mb-1 text-headline-sm font-semibold">System Optimal</h4>
+            <h4 className="mb-1 text-headline-sm font-semibold">
+              {criticalCount === 0 ? 'All Systems Normal' : 'Attention Required'}
+            </h4>
             <p className="text-body-sm text-on-primary/80">
-              All facility connections are active. Real-time data sync is operating at 99.9% uptime.
+              {criticalCount === 0
+                ? 'No critical alerts. Dashboard metrics refresh every 5 seconds from live data.'
+                : `${criticalCount} critical item(s) need review. Data syncs every 5 seconds.`}
             </p>
           </div>
         </div>
@@ -260,7 +269,7 @@ export function AdminDashboard() {
             </table>
           </div>
           <div className="flex items-center justify-between border-t border-outline-variant px-6 py-4 text-label-sm text-on-surface-variant">
-            <span>Showing 3 of 18 facilities</span>
+            <span>Showing {facilities.length} of {facilities.length} facilities</span>
             <div className="flex gap-2">
               <button type="button" className="rounded border border-outline-variant px-3 py-1 hover:bg-surface-container">
                 Previous

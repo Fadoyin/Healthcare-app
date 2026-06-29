@@ -1,10 +1,50 @@
 import bcrypt from 'bcryptjs'
 import { Router } from 'express'
+import type { UserRole } from '../../src/api/types.js'
 import { requireAuth, signToken } from '../middleware.js'
 import { sanitizeUser } from '../data.js'
-import { addActivityLog, findUserByEmail } from '../store.js'
+import { addActivityLog, createUser, findUserByEmail } from '../store.js'
 
 const router = Router()
+
+router.post('/register', async (req, res) => {
+  const { name, email, password, role } = req.body as {
+    name?: string
+    email?: string
+    password?: string
+    role?: UserRole
+  }
+
+  if (!name?.trim() || !email?.trim() || !password || !role) {
+    res.status(400).json({ error: 'Name, email, password, and role are required' })
+    return
+  }
+
+  if (!['admin', 'clinician', 'patient'].includes(role)) {
+    res.status(400).json({ error: 'Invalid role' })
+    return
+  }
+
+  if (password.length < 6) {
+    res.status(400).json({ error: 'Password must be at least 6 characters' })
+    return
+  }
+
+  const result = await createUser({
+    name: name.trim(),
+    email: email.trim(),
+    password,
+    role,
+  })
+
+  if (result.error === 'email_taken') {
+    res.status(409).json({ error: 'An account with this email already exists' })
+    return
+  }
+
+  const token = signToken({ userId: result.user.id, role: result.user.role })
+  res.status(201).json({ token, user: sanitizeUser(result.user) })
+})
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body as { email?: string; password?: string }
